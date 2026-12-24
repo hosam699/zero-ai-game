@@ -132,7 +132,7 @@ const bank = [
 
 let isEnglish = false;
 let roundQuestions = [];
-let previousRoundIds = [];
+let remainingQuestionIds = [];
 let current = 0;
 let score = 0;
 let answered = false;
@@ -144,11 +144,12 @@ function shuffle(list){
   return a;
 }
 function makeRound(){
-  let available = bank.map((q,i)=>i).filter(i=>!previousRoundIds.includes(i));
-  if(available.length < 10) available = bank.map((q,i)=>i);
-  const chosen = shuffle(available).slice(0,10);
-  previousRoundIds = chosen;
+  if (remainingQuestionIds.length < 10) {
+    remainingQuestionIds = shuffle(bank.map((q,i)=>i));
+  }
+  const chosen = remainingQuestionIds.splice(0,10);
   roundQuestions = chosen.map(i=>bank[i]);
+}
 }
 function toggleLanguage(){
   isEnglish = !isEnglish;
