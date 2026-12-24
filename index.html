@@ -1,221 +1,245 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080711">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d20">
 <title>ZERO - Can You Fool The AI?</title>
 <style>
+:root{--bg:#0c0a17;--panel:#171329;--panel2:#211a38;--purple:#9b6cff;--pink:#ff4fa3;--text:#f7f3ff;--muted:#aaa1c1;--green:#42d6a4;--red:#ff6584}
 *{box-sizing:border-box}
-body{margin:0;background:#080711;color:white;font-family:Arial,sans-serif}
-header{display:flex;justify-content:space-between;padding:20px;border-bottom:1px solid #332344}
-.logo{font-size:28px;font-weight:900;letter-spacing:5px;color:#c18aff}
-button{cursor:pointer;font-family:inherit}
-.lang,.secondary{background:#211832;color:white;border:1px solid #60418c;padding:12px;border-radius:10px}
-main{max-width:650px;margin:auto;padding:22px 16px}
-.hero{text-align:center;padding:20px 0}
-.eye{width:125px;height:125px;border-radius:50%;margin:10px auto 25px;display:grid;place-items:center;background:radial-gradient(circle,#ff6baf,#a20d64 35%,#180b29 72%);box-shadow:0 0 45px #a51b9a;animation:pulse 2s infinite}
-.eye span{font-size:48px}
-@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 70px #d12bbd}}
-h1{font-size:32px}
-.subtitle{color:#aaa;line-height:1.9}
-.panel{background:#14111f;border:1px solid #382747;border-radius:17px;padding:20px;margin:18px 0}
-.ai{color:#d49aff;font-weight:bold;letter-spacing:2px}
-.message{line-height:1.9;color:#e5ddef;margin-top:12px}
-.primary{width:100%;border:0;border-radius:12px;padding:16px;background:linear-gradient(100deg,#812be5,#c02e9e);color:white;font-size:17px;font-weight:bold;margin-top:15px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.choice{background:#20182d;border:1px solid #59406d;color:white;padding:18px 10px;border-radius:13px;min-height:90px;font-size:16px}
-.choice:active{background:#49245e}
-.stats{display:flex;justify-content:space-between;color:#c4b5d2;font-size:14px}
-.progress{height:7px;background:#30283d;border-radius:9px;margin:15px 0;overflow:hidden}
-.bar{height:100%;background:linear-gradient(90deg,#9134e9,#f04dba);width:0;transition:.3s}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#30204c 0,transparent 35%),radial-gradient(circle at 90% 85%,#3b153e 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
+.app{width:min(100%,560px)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font-weight:1000;font-size:28px;letter-spacing:4px;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;color:transparent}
+.lang{border:1px solid #55466f;background:#1b1630;color:white;border-radius:20px;padding:8px 14px;font-weight:700}
+.card{background:linear-gradient(145deg,rgba(31,25,53,.97),rgba(19,15,34,.97));border:1px solid #49365f;border-radius:25px;padding:25px;box-shadow:0 20px 70px #0008}
+h1{font-size:clamp(27px,7vw,38px);line-height:1.25;margin:8px 0 12px}
+p{color:var(--muted);line-height:1.8}
+.tag{display:inline-block;border:1px solid #644b86;color:#d7c4ff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:1px}
+.primary{width:100%;border:0;border-radius:15px;padding:16px 20px;margin-top:16px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 8px 25px #9b6cff40}
+.secondary{border:1px solid #55466f;background:#211a38;color:white;border-radius:13px;padding:12px 16px;font-weight:800;cursor:pointer}
+.progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:0 2px 9px}
+.track{height:8px;background:#342b48;border-radius:20px;overflow:hidden;margin-bottom:23px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .3s}
+.question{font-size:23px;font-weight:850;line-height:1.6;margin:12px 0 22px}
+.answers{display:grid;gap:12px}
+.answer{width:100%;text-align:start;padding:16px;border-radius:15px;border:1px solid #55466f;background:#211a38;color:var(--text);font-size:16px;font-weight:750;cursor:pointer;transition:.2s}
+.answer:hover{border-color:var(--purple);transform:translateY(-2px);background:#2b2145}
+.answer:disabled{cursor:default;transform:none}
+.answer.correct{border-color:var(--green);background:#15382f}
+.answer.wrong{border-color:var(--red);background:#3a1b2b}
+.feedback{min-height:28px;margin-top:14px;font-weight:800}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.center{text-align:center}
+.big-score{font-size:56px;font-weight:1000;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;color:transparent;margin:8px}
 .hidden{display:none!important}
-.result{text-align:center}
-.score{font-size:55px;color:#d38cff;font-weight:bold;margin:20px}
-footer{text-align:center;padding:25px;color:#71687e;font-size:12px}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:420px){.card{padding:20px}.question{font-size:20px}.logo{font-size:24px}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">ZERO.</div>
-<button class="lang" id="language">English</button>
-</header>
-<main>
-<section id="home" class="hero">
-<div class="eye"><span>◉</span></div>
-<h1 id="welcome">هل تستطيع خداع ZERO؟</h1>
-<p class="subtitle" id="intro">أنا أراقب اختياراتك وأحاول توقع عقلك. هل تستطيع هزيمتي؟</p>
-<div class="panel">
-<div class="ai">ZERO AI SYSTEM</div>
-<p class="message" id="description">أمامك 10 تحديات. اختر إجاباتك وحاول مفاجأتي لتحصل على النقاط.</p>
-</div>
-<button class="primary" id="start">ابدأ المواجهة</button>
-<p class="subtitle" id="best"></p>
-</section>
+<div class="app">
+  <div class="top">
+    <div class="logo">ZERO<span style="color:#fff">.</span></div>
+    <button class="lang" id="langBtn" onclick="toggleLanguage()">EN</button>
+  </div>
 
-<section id="game" class="hidden">
-<div class="stats">
-<span id="round">التحدي 1 من 10</span>
-<span id="points">النقاط: 0</span>
-</div>
-<div class="progress"><div class="bar" id="bar"></div></div>
-<div class="panel">
-<div class="ai">ZERO</div>
-<p class="message" id="thinking">أنا أراقبك...</p>
-</div>
-<div class="panel">
-<p class="subtitle" id="instruction">اختر إجابتك:</p>
-<h2 id="question"></h2>
-<div class="choices">
-<button class="choice" id="a"></button>
-<button class="choice" id="b"></button>
-</div>
-</div>
-<div class="panel hidden" id="feedback">
-<div class="ai">ZERO ANALYSIS</div>
-<p class="message" id="answer"></p>
-<button class="primary" id="next">التحدي التالي</button>
-</div>
-</section>
+  <section class="card" id="welcome">
+    <span class="tag">THE AI CHALLENGE</span>
+    <h1 id="welcomeTitle">هل تستطيع خداع الذكاء الاصطناعي؟</h1>
+    <p id="welcomeText">10 تحديات مختلفة في كل جولة. فكّر جيدًا، اختر إجابتك، وحاول أن تتفوّق على ZERO.</p>
+    <p class="small" id="welcomeNote">كل جولة تختار 10 أسئلة عشوائية من بنك يحتوي على 50 سؤالًا.</p>
+    <button class="primary" id="startBtn" onclick="start()">ابدأ التحدي</button>
+    <p class="center small" id="bestText">أفضل نتيجة: 0 / 10</p>
+  </section>
 
-<section id="result" class="panel result hidden">
-<div class="eye"><span>◉</span></div>
-<div class="ai">ZERO FINAL REPORT</div>
-<h1 id="resultTitle">انتهت المواجهة</h1>
-<div class="score" id="finalScore">0/100</div>
-<h2 id="rank"></h2>
-<p class="message" id="resultMessage"></p>
-<p class="subtitle" id="resultDetails"></p>
-<button class="primary" id="share">شارك نتيجتك</button>
-<button class="secondary" style="width:100%;margin-top:12px" id="again">العب مرة أخرى</button>
-</section>
-</main>
-<footer>ZERO AI GAME · HUMAN VS MACHINE</footer>
+  <section class="card hidden" id="game">
+    <div class="progress-head"><span id="roundLabel">التحدي 1 من 10</span><span id="scoreLabel">النقاط: 0</span></div>
+    <div class="track"><div class="fill" id="progress"></div></div>
+    <span class="tag" id="category">ذكاء وخداع</span>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="primary hidden" id="nextBtn" onclick="nextQuestion()">السؤال التالي</button>
+  </section>
+
+  <section class="card hidden center" id="result">
+    <span class="tag" id="resultTag">CHALLENGE COMPLETE</span>
+    <h1 id="resultTitle">انتهى التحدي!</h1>
+    <div class="big-score" id="finalScore">0/10</div>
+    <p id="resultText">نتيجتك</p>
+    <p class="small" id="bestResult"></p>
+    <button class="primary" id="againBtn" onclick="start()">العب جولة جديدة</button>
+    <button class="secondary" style="width:100%;margin-top:10px" id="homeBtn" onclick="goHome()">الرئيسية</button>
+  </section>
+</div>
 
 <script>
-const questions=[
-["وجدت بابين أمامك. الأول آمن والثاني مجهول. ماذا تختار؟","الطريق الآمن","المجهول والمغامرة"],
-["لو استطعت معرفة حقيقة واحدة عن المستقبل، ماذا تختار؟","مستقبلي الشخصي","مصير العالم"],
-["شخص خدعك. ماذا تفعل؟","أواجهه فورًا","أنتظر وأراقب"],
-["فرصة للنجاح لكن احتمال الفشل كبير. ماذا تفعل؟","أجرب مهما حدث","أدرس المخاطر أولًا"],
-["أي قوة تختار؟","قراءة الأفكار","رؤية المستقبل"],
-["في لعبة استراتيجية، ما أسلوبك؟","الهجوم المباشر","خطة طويلة المدى"],
-["لديك يوم بلا مسؤوليات. ماذا تفعل؟","أكتشف العالم","أبقى وحدي وأفكر"],
-["هل تثق في حدسك؟","نعم غالبًا","أحتاج دليلًا"],
-["لو اخترت شيئًا واحدًا؟","الحرية","القوة"],
-["ZERO يقول إنه فهم طريقة تفكيرك. ماذا تفعل؟","أثبت أنه مخطئ","أغير أسلوبي وأفاجئه"]
+const bank = [
+["شيء كلما أخذت منه كبر. ما هو؟","الحفرة","العمر","Something gets bigger the more you take away from it. What is it?","A hole","Age","ألغاز"],
+["أمامك 3 مفاتيح وخلف باب مغلق مصباح واحد. يمكنك دخول الغرفة مرة واحدة فقط. كيف تعرف مفتاح المصباح؟","أشغّل الأول قليلًا ثم أطفئه وأشغّل الثاني، ثم أدخل: المضيء للثاني والدافئ للأول","أجرّب المفاتيح بسرعة","There are 3 switches outside a room and one bulb inside. You may enter once. How do you identify its switch?","Turn one on then off, turn the second on; inside, lit is second and warm is first","Try them quickly","تفكير"],
+["ما الشيء الذي له أسنان ولا يعض؟","المشط","التمساح","What has teeth but cannot bite?","A comb","A crocodile","ألغاز"],
+["لو تجاوزت الشخص صاحب المركز الثاني في سباق، تصبح في أي مركز؟","الثاني","الأول","If you pass the person in second place, what place are you in?","Second","First","خداع"],
+["أب وابنه تعرضا لحادث. الأب توفي، والطبيب قال: لا أستطيع إجراء العملية، هذا ابني. كيف؟","الطبيب أمه","الطبيب صديقه","A father dies in an accident. The surgeon says, 'I can't operate; this is my son.' How?","The surgeon is his mother","The surgeon is his friend","تفكير"],
+["ما العدد التالي: 2، 4، 8، 16، ؟","32","24","What comes next: 2, 4, 8, 16, ?","32","24","ذكاء"],
+["شيء تملكه أنت ويستخدمه الناس أكثر منك. ما هو؟","اسمك","هاتفك","Something belongs to you, but others use it more than you do. What is it?","Your name","Your phone","ألغاز"],
+["إذا كان أمس هو الغد، فاليوم هو الجمعة. ما اليوم الحقيقي؟","الأحد","الأربعاء","If yesterday were tomorrow, today would be Friday. What is today really?","Sunday","Wednesday","خداع"],
+["أيّهما أثقل: كيلو حديد أم كيلو قطن؟","متساويان","الحديد","Which is heavier: a kilogram of iron or a kilogram of cotton?","They weigh the same","Iron","خداع"],
+["رجل خرج تحت المطر بلا مظلة ولم تبتل شعرة واحدة من رأسه. لماذا؟","كان أصلع","كان المطر خفيفًا","A man walked in the rain without an umbrella, yet not one hair got wet. Why?","He was bald","The rain was light","ألغاز"],
+["لديك شمعة وموقد ومصباح كيروسين، ومعك عود ثقاب واحد. ماذا تشعل أولًا؟","عود الثقاب","الشمعة","You have a candle, a stove and an oil lamp, but only one match. What do you light first?","The match","The candle","خداع"],
+["ما الشيء الذي يمشي بلا قدمين ويبكي بلا عينين؟","السحاب","النهر","What moves without feet and cries without eyes?","A cloud","A river","ألغاز"],
+["إذا كانت 5 آلات تصنع 5 قطع في 5 دقائق، فكم تحتاج 100 آلة لصنع 100 قطعة؟","5 دقائق","100 دقيقة","If 5 machines make 5 items in 5 minutes, how long do 100 machines take to make 100 items?","5 minutes","100 minutes","ذكاء"],
+["أيهما يمكنك أن تمسكه بيدك اليمنى ولا يمكنك إمساكه بيدك اليسرى؟","كوعك الأيسر","يدك اليمنى","What can you hold with your right hand but not with your left?","Your left elbow","Your right hand","خداع"],
+["كل الشهور فيها 28 يومًا على الأقل. صح أم خطأ؟","صح","خطأ","Every month has at least 28 days. True or false?","True","False","خداع"],
+["أنت في غرفة مظلمة وبها مصباح زيت وشمعة ومدفأة. معك عود ثقاب واحد. ماذا تشعل أولًا؟","عود الثقاب","المدفأة","You are in a dark room with an oil lamp, a candle and a fireplace. You have one match. What do you light first?","The match","The fireplace","خداع"],
+["ما الذي يمكن كسره دون لمسه؟","الوعد","الزجاج","What can be broken without being touched?","A promise","Glass","ألغاز"],
+["لديك 10 أسماك في حوض، غرق منها 2. كم بقي؟","10","8","You have 10 fish in a tank. Two drown. How many are left?","10","8","خداع"],
+["إذا كان لدى أحمد 3 تفاحات وأخذت منه 2، فكم تفاحة معك؟","2","1","Ahmed has 3 apples. If you take 2 from him, how many do you have?","2","1","خداع"],
+["ما الرقم الذي إذا ضربته في نفسه ثم أضفت إليه نفسه كان الناتج 12؟","3","4","What number multiplied by itself, then added to itself, equals 12?","3","4","رياضيات"],
+["شيء له رقبة بلا رأس وذراعان بلا يدين. ما هو؟","القميص","الكرسي","Something has a neck without a head and arms without hands. What is it?","A shirt","A chair","ألغاز"],
+["إذا نطقت اسمي اختفيت. من أنا؟","الصمت","الظل","If you say my name, I disappear. What am I?","Silence","A shadow","ألغاز"],
+["ما الشيء الذي يزداد بللًا كلما جفف؟","المنشفة","الإسفنجة","What gets wetter as it dries?","A towel","A sponge","ألغاز"],
+["في سلة 6 بيضات، أخذ 6 أشخاص بيضة لكل واحد، ومع ذلك بقيت بيضة في السلة. كيف؟","آخر شخص أخذ السلة وبداخلها البيضة","كان هناك بيضتان","A basket has 6 eggs. Six people each take one, yet one egg remains in the basket. How?","The last person takes the basket with the egg inside","There were two eggs","تفكير"],
+["أيهما يأتي مرة في الدقيقة ومرتين في اللحظة ولا يأتي في ألف سنة؟","حرف الميم","حرف الألف","What appears once in a minute, twice in a moment, but never in a thousand years?","The letter M","The letter A","لغة"],
+["رجل لديه 4 بنات، ولكل بنت أخ واحد. كم عدد الأبناء؟","5","8","A man has 4 daughters, and each daughter has one brother. How many children does he have?","5","8","تفكير"],
+["ما الشيء الذي كلما زاد نقص؟","العمر المتبقي","المال","What gets less the more it increases?","Time left to live","Money","ألغاز"],
+["إذا سقطت طائرة على الحدود بين دولتين، أين يدفنون الناجين؟","لا يدفنون الناجين","في الدولة الأقرب","If a plane crashes on the border between two countries, where do they bury the survivors?","You don't bury survivors","In the nearest country","خداع"],
+["كم مرة تستطيع طرح الرقم 5 من 25؟","مرة واحدة","خمس مرات","How many times can you subtract 5 from 25?","Once","Five times","خداع"],
+["ما الشيء الذي يرى كل شيء وليس له عيون؟","المرآة","الكاميرا","What sees everything but has no eyes?","A mirror","A camera","ألغاز"],
+["لديك كوب ماء وكوب عصير. نقلت ملعقة من الماء للعصير ثم ملعقة من الخليط إلى الماء. أيهما يحتوي تلوثًا أكبر من الآخر؟","متساويان","الماء أكثر","You move a spoon of water into juice, then a spoon of the mixture back into the water. Which cup has more contamination from the other?","They contain equal amounts","The water cup has more","تفكير"],
+["أنت تقود حافلة. في المحطة الأولى صعد 4، وفي الثانية نزل 2 وصعد 3. ما لون عيني السائق؟","لون عينيّ أنا","لا يمكن معرفته","You are driving a bus. Four get on at the first stop; two get off and three get on at the second. What color are the driver's eyes?","The color of your eyes","Impossible to know","خداع"],
+["ما الشيء الذي لا يدخل إلا إذا ضُرب على رأسه؟","المسمار","المفتاح","What only goes in when you hit it on the head?","A nail","A key","ألغاز"],
+["إذا كان لديك عودان وأضفت إليهما عودين، كم عودًا لديك؟","4","3","If you have two sticks and add two more, how many sticks do you have?","4","3","ذكاء"],
+["ما الشيء الذي يملأ الغرفة ولا يشغل مساحة؟","الضوء","الأثاث","What fills a room but takes up no space?","Light","Furniture","ألغاز"],
+["أيهما أسرع: الضوء أم الصوت؟","الضوء","الصوت","Which is faster: light or sound?","Light","Sound","معلومات"],
+["إذا كان اليوم قبل أمس هو يوم الأحد، فما اليوم؟","الثلاثاء","الأربعاء","If the day before yesterday was Sunday, what day is today?","Tuesday","Wednesday","تفكير"],
+["ما الشيء الذي كلما مشى فقد جزءًا من ذيله؟","إبرة الخياطة","الثعبان","What loses part of its tail as it moves?","A sewing needle","A snake","ألغاز"],
+["في غرفة 4 زوايا، وفي كل زاوية قطة، وكل قطة ترى 3 قطط. كم قطة في الغرفة؟","4","12","A room has 4 corners, with one cat in each corner. Each cat sees 3 cats. How many cats are there?","4","12","تفكير"],
+["ما العدد الذي إذا قلبته أصبح أكبر؟","6","8","Which number becomes larger when turned upside down?","6","8","رياضيات"],
+["شيء تستطيع أن تعطيه لشخص وتحتفظ به في الوقت نفسه. ما هو؟","كلمتك","نقودك","Something you can give someone and still keep. What is it?","Your word","Your money","ألغاز"],
+["إذا كان قطار كهربائي يسير شمالًا والريح جنوبًا، إلى أين يتجه الدخان؟","لا يوجد دخان","جنوبًا","An electric train travels north while the wind blows south. Which way does the smoke go?","There is no smoke","South","خداع"],
+["ما الشيء الذي له مدن بلا بيوت وأنهار بلا ماء؟","الخريطة","الكتاب","What has cities but no houses and rivers but no water?","A map","A book","ألغاز"],
+["لديك 3 صناديق: تفاح، برتقال، ومختلط. كل الملصقات خاطئة. ما أقل عدد من الفواكه تسحبه لتعرف محتوى الصناديق؟","ثمرة واحدة","ثلاث ثمرات","There are boxes labeled apples, oranges, and mixed, but every label is wrong. What is the minimum number of fruits to draw to identify them?","One fruit","Three fruits","تفكير"],
+["ما الذي يصعد ولا ينزل أبدًا؟","العمر","الدخان","What goes up but never comes down?","Your age","Smoke","ألغاز"],
+["إذا كان نصف العدد 20، فما ثلاثة أرباعه؟","30","25","If half a number is 20, what are three quarters of it?","30","25","رياضيات"],
+["ما الشيء الذي يمكنه السفر حول العالم وهو ثابت في مكانه؟","الطابع البريدي","الطائرة","What can travel around the world while staying in one corner?","A postage stamp","An airplane","ألغاز"],
+["رأيت قاربًا مليئًا بالناس، لكنه لم يكن هناك شخص واحد أعزب. كيف؟","كلهم متزوجون","القارب فارغ","You see a boat full of people, but there isn't a single person on board. How?","They are all married","The boat is empty","لغة"],
+["ما الشيء الذي له عين واحدة ولا يرى؟","الإبرة","العاصفة","What has one eye but cannot see?","A needle","A storm","ألغاز"],
+["أمامك بابان: أحدهما للنجاة والآخر للخطر، وحارسان أحدهما يكذب دائمًا والآخر يصدق دائمًا. ما السؤال الواحد الذي تسأله؟","أسأل أيهما باب النجاة لو سألت الحارس الآخر","أسأل الحارس هل هو كاذب","There are two doors, one safe and one dangerous, and two guards: one always lies and one always tells the truth. What single question reveals the safe door?","Ask which door the other guard would say is safe, then choose the opposite","Ask whether the guard is lying","منطق"]
 ];
 
-const english=[
-["Two doors: one is safe, one is unknown. Which do you choose?","The safe path","The unknown"],
-["What would you like to know about the future?","My own future","The world's future"],
-["Someone deceived you. What do you do?","Confront them","Wait and observe"],
-["You have a chance to win but failure is likely.","Take the risk","Study the risks"],
-["Which power would you choose?","Read minds","See the future"],
-["What is your strategy?","Direct attack","Long-term planning"],
-["You have a free day. What do you do?","Explore the world","Think alone"],
-["Do you trust your intuition?","Yes, usually","I need proof"],
-["Choose one thing.","Freedom","Power"],
-["ZERO claims it understands you. What do you do?","Prove it wrong","Change my strategy"]
-];
+let isEnglish = false;
+let roundQuestions = [];
+let previousRoundIds = [];
+let current = 0;
+let score = 0;
+let answered = false;
 
-let lang="ar",index=0,score=0,countA=0,countB=0,prediction="A",answered=false;
-
-const $=id=>document.getElementById(id);
-const isEn=()=>lang==="en";
-
-function show(id){
-["home","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+const $ = id => document.getElementById(id);
+function shuffle(list){
+  const a = [...list];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
 }
-
+function makeRound(){
+  let available = bank.map((q,i)=>i).filter(i=>!previousRoundIds.includes(i));
+  if(available.length < 10) available = bank.map((q,i)=>i);
+  const chosen = shuffle(available).slice(0,10);
+  previousRoundIds = chosen;
+  roundQuestions = chosen.map(i=>bank[i]);
+}
+function toggleLanguage(){
+  isEnglish = !isEnglish;
+  document.documentElement.lang = isEnglish ? "en" : "ar";
+  document.documentElement.dir = isEnglish ? "ltr" : "rtl";
+  $("langBtn").textContent = isEnglish ? "عربي" : "EN";
+  updateStaticText();
+  if(!$("game").classList.contains("hidden") && roundQuestions.length) render();
+}
+function updateStaticText(){
+  $("welcomeTitle").textContent = isEnglish ? "Can You Fool The AI?" : "هل تستطيع خداع الذكاء الاصطناعي؟";
+  $("welcomeText").textContent = isEnglish ? "10 different challenges every round. Think carefully, choose your answer, and try to beat ZERO." : "10 تحديات مختلفة في كل جولة. فكّر جيدًا، اختر إجابتك، وحاول أن تتفوّق على ZERO.";
+  $("welcomeNote").textContent = isEnglish ? "Each round randomly selects 10 questions from a bank of 50." : "كل جولة تختار 10 أسئلة عشوائية من بنك يحتوي على 50 سؤالًا.";
+  $("startBtn").textContent = isEnglish ? "START CHALLENGE" : "ابدأ التحدي";
+  $("againBtn").textContent = isEnglish ? "PLAY NEW ROUND" : "العب جولة جديدة";
+  $("homeBtn").textContent = isEnglish ? "HOME" : "الرئيسية";
+  $("nextBtn").textContent = isEnglish ? "NEXT QUESTION" : "السؤال التالي";
+  $("bestText").textContent = (isEnglish ? "Best score: " : "أفضل نتيجة: ") + getBest() + " / 10";
+}
+function getBest(){return Number(localStorage.getItem("zeroBest")||0);}
 function start(){
-index=0;score=0;countA=0;countB=0;
-show("game");render();
+  makeRound(); current=0; score=0; answered=false;
+  $("welcome").classList.add("hidden");
+  $("result").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  render();
 }
-
 function render(){
-answered=false;
-$("feedback").classList.add("hidden");
-let q=(isEn()?english:questions)[index];
-$("round").textContent=isEn()?"Challenge "+(index+1)+" / 10":"التحدي "+(index+1)+" من 10";
-$("points").textContent=(isEn()?"Score: ":"النقاط: ")+score;
-$("bar").style.width=(index*10)+"%";
-$("question").textContent=q[0];
-$("a").textContent=q[1];
-$("b").textContent=q[2];
-$("instruction").textContent=isEn()?"Choose your answer:":"اختر إجابتك:";
-prediction=countA===countB?(Math.random()<.5?"A":"B"):(countA>countB?"A":"B");
-$("thinking").textContent=isEn()?"I'm studying your choices. I think I can predict you...":"أنا أدرس اختياراتك السابقة... أعتقد أنني أستطيع توقع قرارك القادم.";
+  const q=roundQuestions[current];
+  $("roundLabel").textContent = isEnglish ? `CHALLENGE ${current+1} OF 10` : `التحدي ${current+1} من 10`;
+  $("scoreLabel").textContent = (isEnglish ? "Score: " : "النقاط: ") + score;
+  $("progress").style.width = (current/10*100) + "%";
+  $("category").textContent = q[6] || (isEnglish ? "Challenge" : "تحدي");
+  $("question").textContent = q[isEnglish?3:0];
+  $("feedback").textContent = "";
+  $("nextBtn").classList.add("hidden");
+  answered=false;
+  const answers = [{text:q[isEnglish?4:1],correct:true},{text:q[isEnglish?5:2],correct:false}];
+  const mixed=shuffle(answers);
+  $("answers").innerHTML="";
+  mixed.forEach(item=>{
+    const btn=document.createElement("button");
+    btn.className="answer";
+    btn.textContent=item.text;
+    btn.onclick=()=>choose(btn,item.correct);
+    $("answers").appendChild(btn);
+  });
 }
-
-function choose(choice){
-if(answered)return;
-answered=true;
-let fooled=choice!==prediction;
-if(fooled)score+=10;
-if(choice==="A")countA++;else countB++;
-$("points").textContent=(isEn()?"Score: ":"النقاط: ")+score;
-$("bar").style.width=((index+1)*10)+"%";
-$("feedback").classList.remove("hidden");
-$("answer").textContent=isEn()?
-(fooled?"You surprised me! +10 points.":"I predicted your choice this time."):
-(fooled?"لقد فاجأتني! لم أتوقع اختيارك. حصلت على 10 نقاط.":"توقعت اختيارك هذه المرة. لم تستطع خداعي.");
-$("next").textContent=index===9?(isEn()?"See results":"اعرض النتيجة"):(isEn()?"Next challenge":"التحدي التالي");
+function choose(button,correct){
+  if(answered)return;
+  answered=true;
+  const buttons=[...$("answers").children];
+  buttons.forEach(b=>b.disabled=true);
+  if(correct){
+    score++;
+    button.classList.add("correct");
+    $("feedback").textContent=isEnglish?"Correct! Nice thinking.":"إجابة صحيحة! تفكير ممتاز.";
+    $("feedback").style.color="var(--green)";
+  }else{
+    button.classList.add("wrong");
+    const rightIndex = roundQuestions[current];
+    const correctText=rightIndex[isEnglish?4:1];
+    buttons.forEach(b=>{if(b.textContent===correctText)b.classList.add("correct");});
+    $("feedback").textContent=isEnglish?"Not quite. Keep going!":"مش دي الإجابة. كمّل التحدي!";
+    $("feedback").style.color="var(--red)";
+  }
+  $("scoreLabel").textContent=(isEnglish?"Score: ":"النقاط: ")+score;
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").textContent=current===9?(isEnglish?"SEE RESULT":"اعرض النتيجة"):(isEnglish?"NEXT QUESTION":"السؤال التالي");
 }
-
+function nextQuestion(){
+  if(current<9){current++;render();}
+  else finish();
+}
 function finish(){
-show("result");
-let rank,desc;
-if(score>=80){
-rank=isEn()?"MASTER MIND":"العقل المراوغ";
-desc=isEn()?"You kept surprising ZERO!":"نجحت في مفاجأة ZERO مرارًا!";
-}else if(score>=50){
-rank=isEn()?"STRATEGIST":"الاستراتيجي";
-desc=isEn()?"You have a clever strategy.":"لديك استراتيجية ذكية.";
-}else if(score>=30){
-rank=isEn()?"CHALLENGER":"المتحدي";
-desc=isEn()?"You are learning to fool ZERO.":"بدأت تتعلم كيف تخدع ZERO.";
-}else{
-rank=isEn()?"BEGINNER":"المبتدئ";
-desc=isEn()?"Try a different strategy!":"حاول تغيير استراتيجيتك!";
+  $("game").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  const old=getBest();
+  if(score>old)localStorage.setItem("zeroBest",score);
+  $("finalScore").textContent=score+"/10";
+  $("resultTitle").textContent=isEnglish?"Challenge complete!":"انتهى التحدي!";
+  $("resultText").textContent=isEnglish?`You got ${score} out of 10.`:`أجبت إجابة صحيحة عن ${score} من 10.`;
+  $("bestResult").textContent=isEnglish?`Best score: ${getBest()} / 10`:`أفضل نتيجة: ${getBest()} / 10`;
+  $("progress").style.width="100%";
 }
-$("resultTitle").textContent=isEn()?"GAME OVER":"انتهت المواجهة";
-$("finalScore").textContent=score+"/100";
-$("rank").textContent=rank;
-$("resultMessage").textContent=desc;
-$("resultDetails").textContent=isEn()?"You fooled ZERO in "+score/10+" challenges.":"نجحت في خداع ZERO في "+score/10+" تحديات.";
-let best=Math.max(score,Number(localStorage.getItem("zeroBest")||0));
-localStorage.setItem("zeroBest",best);
+function goHome(){
+  $("result").classList.add("hidden");
+  $("welcome").classList.remove("hidden");
+  updateStaticText();
 }
-
-$("start").onclick=start;
-$("a").onclick=()=>choose("A");
-$("b").onclick=()=>choose("B");
-$("next").onclick=()=>{if(index===9)finish();else{index++;render();}};
-$("again").onclick=start;
-
-$("share").onclick=async()=>{
-let text=isEn()?"I scored "+score+"/100 in ZERO! Can you beat me?":"حققت "+score+" من 100 في لعبة ZERO! هل تستطيع التفوق علي؟";
-try{
-if(navigator.share)await navigator.share({title:"ZERO",text:text,url:location.href});
-else{await navigator.clipboard.writeText(text+" "+location.href);alert("تم نسخ النتيجة");}
-}catch(e){alert(text);}
-};
-
-$("language").onclick=()=>{
-lang=isEn()?"ar":"en";
-$("language").textContent=isEn()?"العربية":"English";
-document.documentElement.lang=lang;
-document.documentElement.dir=isEn()?"ltr":"rtl";
-$("welcome").textContent=isEn()?"Can You Fool ZERO?":"هل تستطيع خداع ZERO؟";
-$("intro").textContent=isEn()?"I watch your choices and try to predict your mind. Can you beat me?":"أنا أراقب اختياراتك وأحاول توقع عقلك. هل تستطيع هزيمتي؟";
-$("description").textContent=isEn()?"You have 10 challenges. Surprise me to earn points.":"أمامك 10 تحديات. اختر إجاباتك وحاول مفاجأتي لتحصل على النقاط.";
-$("start").textContent=isEn()?"START THE GAME":"ابدأ المواجهة";
-if(!$("game").classList.contains("hidden")&&!answered)render();
-};
-
-$("best").textContent="أفضل نتيجة: "+(localStorage.getItem("zeroBest")||0)+"/100";
+updateStaticText();
 </script>
 </body>
 </html>
