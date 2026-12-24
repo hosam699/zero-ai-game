@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080711">
+<title>ZERO - Can You Fool The AI?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080711;color:white;font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;padding:20px;border-bottom:1px solid #332344}
+.logo{font-size:28px;font-weight:900;letter-spacing:5px;color:#c18aff}
+button{cursor:pointer;font-family:inherit}
+.lang,.secondary{background:#211832;color:white;border:1px solid #60418c;padding:12px;border-radius:10px}
+main{max-width:650px;margin:auto;padding:22px 16px}
+.hero{text-align:center;padding:20px 0}
+.eye{width:125px;height:125px;border-radius:50%;margin:10px auto 25px;display:grid;place-items:center;background:radial-gradient(circle,#ff6baf,#a20d64 35%,#180b29 72%);box-shadow:0 0 45px #a51b9a;animation:pulse 2s infinite}
+.eye span{font-size:48px}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 70px #d12bbd}}
+h1{font-size:32px}
+.subtitle{color:#aaa;line-height:1.9}
+.panel{background:#14111f;border:1px solid #382747;border-radius:17px;padding:20px;margin:18px 0}
+.ai{color:#d49aff;font-weight:bold;letter-spacing:2px}
+.message{line-height:1.9;color:#e5ddef;margin-top:12px}
+.primary{width:100%;border:0;border-radius:12px;padding:16px;background:linear-gradient(100deg,#812be5,#c02e9e);color:white;font-size:17px;font-weight:bold;margin-top:15px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.choice{background:#20182d;border:1px solid #59406d;color:white;padding:18px 10px;border-radius:13px;min-height:90px;font-size:16px}
+.choice:active{background:#49245e}
+.stats{display:flex;justify-content:space-between;color:#c4b5d2;font-size:14px}
+.progress{height:7px;background:#30283d;border-radius:9px;margin:15px 0;overflow:hidden}
+.bar{height:100%;background:linear-gradient(90deg,#9134e9,#f04dba);width:0;transition:.3s}
+.hidden{display:none!important}
+.result{text-align:center}
+.score{font-size:55px;color:#d38cff;font-weight:bold;margin:20px}
+footer{text-align:center;padding:25px;color:#71687e;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ZERO.</div>
+<button class="lang" id="language">English</button>
+</header>
+<main>
+<section id="home" class="hero">
+<div class="eye"><span>◉</span></div>
+<h1 id="welcome">هل تستطيع خداع ZERO؟</h1>
+<p class="subtitle" id="intro">أنا أراقب اختياراتك وأحاول توقع عقلك. هل تستطيع هزيمتي؟</p>
+<div class="panel">
+<div class="ai">ZERO AI SYSTEM</div>
+<p class="message" id="description">أمامك 10 تحديات. اختر إجاباتك وحاول مفاجأتي لتحصل على النقاط.</p>
+</div>
+<button class="primary" id="start">ابدأ المواجهة</button>
+<p class="subtitle" id="best"></p>
+</section>
+
+<section id="game" class="hidden">
+<div class="stats">
+<span id="round">التحدي 1 من 10</span>
+<span id="points">النقاط: 0</span>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="panel">
+<div class="ai">ZERO</div>
+<p class="message" id="thinking">أنا أراقبك...</p>
+</div>
+<div class="panel">
+<p class="subtitle" id="instruction">اختر إجابتك:</p>
+<h2 id="question"></h2>
+<div class="choices">
+<button class="choice" id="a"></button>
+<button class="choice" id="b"></button>
+</div>
+</div>
+<div class="panel hidden" id="feedback">
+<div class="ai">ZERO ANALYSIS</div>
+<p class="message" id="answer"></p>
+<button class="primary" id="next">التحدي التالي</button>
+</div>
+</section>
+
+<section id="result" class="panel result hidden">
+<div class="eye"><span>◉</span></div>
+<div class="ai">ZERO FINAL REPORT</div>
+<h1 id="resultTitle">انتهت المواجهة</h1>
+<div class="score" id="finalScore">0/100</div>
+<h2 id="rank"></h2>
+<p class="message" id="resultMessage"></p>
+<p class="subtitle" id="resultDetails"></p>
+<button class="primary" id="share">شارك نتيجتك</button>
+<button class="secondary" style="width:100%;margin-top:12px" id="again">العب مرة أخرى</button>
+</section>
+</main>
+<footer>ZERO AI GAME · HUMAN VS MACHINE</footer>
+
+<script>
+const questions=[
+["وجدت بابين أمامك. الأول آمن والثاني مجهول. ماذا تختار؟","الطريق الآمن","المجهول والمغامرة"],
+["لو استطعت معرفة حقيقة واحدة عن المستقبل، ماذا تختار؟","مستقبلي الشخصي","مصير العالم"],
+["شخص خدعك. ماذا تفعل؟","أواجهه فورًا","أنتظر وأراقب"],
+["فرصة للنجاح لكن احتمال الفشل كبير. ماذا تفعل؟","أجرب مهما حدث","أدرس المخاطر أولًا"],
+["أي قوة تختار؟","قراءة الأفكار","رؤية المستقبل"],
+["في لعبة استراتيجية، ما أسلوبك؟","الهجوم المباشر","خطة طويلة المدى"],
+["لديك يوم بلا مسؤوليات. ماذا تفعل؟","أكتشف العالم","أبقى وحدي وأفكر"],
+["هل تثق في حدسك؟","نعم غالبًا","أحتاج دليلًا"],
+["لو اخترت شيئًا واحدًا؟","الحرية","القوة"],
+["ZERO يقول إنه فهم طريقة تفكيرك. ماذا تفعل؟","أثبت أنه مخطئ","أغير أسلوبي وأفاجئه"]
+];
+
+const english=[
+["Two doors: one is safe, one is unknown. Which do you choose?","The safe path","The unknown"],
+["What would you like to know about the future?","My own future","The world's future"],
+["Someone deceived you. What do you do?","Confront them","Wait and observe"],
+["You have a chance to win but failure is likely.","Take the risk","Study the risks"],
+["Which power would you choose?","Read minds","See the future"],
+["What is your strategy?","Direct attack","Long-term planning"],
+["You have a free day. What do you do?","Explore the world","Think alone"],
+["Do you trust your intuition?","Yes, usually","I need proof"],
+["Choose one thing.","Freedom","Power"],
+["ZERO claims it understands you. What do you do?","Prove it wrong","Change my strategy"]
+];
+
+let lang="ar",index=0,score=0,countA=0,countB=0,prediction="A",answered=false;
+
+const $=id=>document.getElementById(id);
+const isEn=()=>lang==="en";
+
+function show(id){
+["home","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+}
+
+function start(){
+index=0;score=0;countA=0;countB=0;
+show("game");render();
+}
+
+function render(){
+answered=false;
+$("feedback").classList.add("hidden");
+let q=(isEn()?english:questions)[index];
+$("round").textContent=isEn()?"Challenge "+(index+1)+" / 10":"التحدي "+(index+1)+" من 10";
+$("points").textContent=(isEn()?"Score: ":"النقاط: ")+score;
+$("bar").style.width=(index*10)+"%";
+$("question").textContent=q[0];
+$("a").textContent=q[1];
+$("b").textContent=q[2];
+$("instruction").textContent=isEn()?"Choose your answer:":"اختر إجابتك:";
+prediction=countA===countB?(Math.random()<.5?"A":"B"):(countA>countB?"A":"B");
+$("thinking").textContent=isEn()?"I'm studying your choices. I think I can predict you...":"أنا أدرس اختياراتك السابقة... أعتقد أنني أستطيع توقع قرارك القادم.";
+}
+
+function choose(choice){
+if(answered)return;
+answered=true;
+let fooled=choice!==prediction;
+if(fooled)score+=10;
+if(choice==="A")countA++;else countB++;
+$("points").textContent=(isEn()?"Score: ":"النقاط: ")+score;
+$("bar").style.width=((index+1)*10)+"%";
+$("feedback").classList.remove("hidden");
+$("answer").textContent=isEn()?
+(fooled?"You surprised me! +10 points.":"I predicted your choice this time."):
+(fooled?"لقد فاجأتني! لم أتوقع اختيارك. حصلت على 10 نقاط.":"توقعت اختيارك هذه المرة. لم تستطع خداعي.");
+$("next").textContent=index===9?(isEn()?"See results":"اعرض النتيجة"):(isEn()?"Next challenge":"التحدي التالي");
+}
+
+function finish(){
+show("result");
+let rank,desc;
+if(score>=80){
+rank=isEn()?"MASTER MIND":"العقل المراوغ";
+desc=isEn()?"You kept surprising ZERO!":"نجحت في مفاجأة ZERO مرارًا!";
+}else if(score>=50){
+rank=isEn()?"STRATEGIST":"الاستراتيجي";
+desc=isEn()?"You have a clever strategy.":"لديك استراتيجية ذكية.";
+}else if(score>=30){
+rank=isEn()?"CHALLENGER":"المتحدي";
+desc=isEn()?"You are learning to fool ZERO.":"بدأت تتعلم كيف تخدع ZERO.";
+}else{
+rank=isEn()?"BEGINNER":"المبتدئ";
+desc=isEn()?"Try a different strategy!":"حاول تغيير استراتيجيتك!";
+}
+$("resultTitle").textContent=isEn()?"GAME OVER":"انتهت المواجهة";
+$("finalScore").textContent=score+"/100";
+$("rank").textContent=rank;
+$("resultMessage").textContent=desc;
+$("resultDetails").textContent=isEn()?"You fooled ZERO in "+score/10+" challenges.":"نجحت في خداع ZERO في "+score/10+" تحديات.";
+let best=Math.max(score,Number(localStorage.getItem("zeroBest")||0));
+localStorage.setItem("zeroBest",best);
+}
+
+$("start").onclick=start;
+$("a").onclick=()=>choose("A");
+$("b").onclick=()=>choose("B");
+$("next").onclick=()=>{if(index===9)finish();else{index++;render();}};
+$("again").onclick=start;
+
+$("share").onclick=async()=>{
+let text=isEn()?"I scored "+score+"/100 in ZERO! Can you beat me?":"حققت "+score+" من 100 في لعبة ZERO! هل تستطيع التفوق علي؟";
+try{
+if(navigator.share)await navigator.share({title:"ZERO",text:text,url:location.href});
+else{await navigator.clipboard.writeText(text+" "+location.href);alert("تم نسخ النتيجة");}
+}catch(e){alert(text);}
+};
+
+$("language").onclick=()=>{
+lang=isEn()?"ar":"en";
+$("language").textContent=isEn()?"العربية":"English";
+document.documentElement.lang=lang;
+document.documentElement.dir=isEn()?"ltr":"rtl";
+$("welcome").textContent=isEn()?"Can You Fool ZERO?":"هل تستطيع خداع ZERO؟";
+$("intro").textContent=isEn()?"I watch your choices and try to predict your mind. Can you beat me?":"أنا أراقب اختياراتك وأحاول توقع عقلك. هل تستطيع هزيمتي؟";
+$("description").textContent=isEn()?"You have 10 challenges. Surprise me to earn points.":"أمامك 10 تحديات. اختر إجاباتك وحاول مفاجأتي لتحصل على النقاط.";
+$("start").textContent=isEn()?"START THE GAME":"ابدأ المواجهة";
+if(!$("game").classList.contains("hidden")&&!answered)render();
+};
+
+$("best").textContent="أفضل نتيجة: "+(localStorage.getItem("zeroBest")||0)+"/100";
+</script>
+</body>
+</html>
