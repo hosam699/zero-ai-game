@@ -1,323 +1,305 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#100d20">
-<title>ZERO - Can You Fool The AI?</title>
-<style>
-:root{--bg:#0c0a17;--panel:#171329;--purple:#9b6cff;--pink:#ff4fa3;--text:#f7f3ff;--muted:#aaa1c1;--green:#42d6a4;--red:#ff6584}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#30204c 0,transparent 35%),radial-gradient(circle at 90% 85%,#3b153e 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
-.app{width:min(100%,560px)}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.logo{font-weight:1000;font-size:28px;letter-spacing:4px;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;color:transparent}
-.lang{border:1px solid #55466f;background:#1b1630;color:white;border-radius:20px;padding:8px 14px;font-weight:700}
-.card{background:linear-gradient(145deg,rgba(31,25,53,.97),rgba(19,15,34,.97));border:1px solid #49365f;border-radius:25px;padding:25px;box-shadow:0 20px 70px #0008}
-h1{font-size:clamp(27px,7vw,38px);line-height:1.25;margin:8px 0 12px}
-p{color:var(--muted);line-height:1.8}
-.tag{display:inline-block;border:1px solid #644b86;color:#d7c4ff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:800}
-.primary{width:100%;border:0;border-radius:15px;padding:16px 20px;margin-top:16px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-size:17px;font-weight:900;cursor:pointer}
-.secondary,.level{width:100%;border:1px solid #55466f;background:#211a38;color:white;border-radius:13px;padding:14px;margin-top:10px;font-weight:800;cursor:pointer}
-.level.selected{border-color:var(--pink);background:#38234d;box-shadow:0 0 0 1px var(--pink)}
-.progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:9px}
-.track{height:8px;background:#342b48;border-radius:20px;overflow:hidden;margin-bottom:23px}
-.fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .3s}
-.question{font-size:23px;font-weight:850;line-height:1.6;margin:12px 0 22px}
-.answers{display:grid;gap:12px}
-.answer{width:100%;text-align:start;padding:16px;border-radius:15px;border:1px solid #55466f;background:#211a38;color:var(--text);font-size:16px;font-weight:750;cursor:pointer}
-.answer:disabled{cursor:default}
-.answer.correct{border-color:var(--green);background:#15382f}
-.answer.wrong{border-color:var(--red);background:#3a1b2b}
-.feedback{min-height:28px;margin-top:14px;font-weight:800}
-.center{text-align:center}
-.big-score{font-size:56px;font-weight:1000;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;color:transparent;margin:8px}
-.hidden{display:none!important}
-.small{font-size:12px;color:var(--muted)}
-@media(max-width:420px){.card{padding:20px}.question{font-size:20px}.logo{font-size:24px}}
-</style>
-</head>
-<body>
-<div class="app">
-<div class="top">
-<div class="logo">ZERO<span style="color:white">.</span></div>
-<button class="lang" id="langBtn" onclick="toggleLanguage()">EN</button>
-</div>
-
-<section class="card" id="welcome">
-<span class="tag">THE AI CHALLENGE</span>
-<h1 id="welcomeTitle">هل تستطيع خداع الذكاء الاصطناعي؟</h1>
-<p id="welcomeText">اختر مستوى الصعوبة واختبر ذكاءك أمام ZERO!</p>
-
-<div id="levels">
-<button class="level selected" data-level="easy" onclick="selectLevel('easy')">🟢 سهل</button>
-<button class="level" data-level="medium" onclick="selectLevel('medium')">🟡 متوسط</button>
-<button class="level" data-level="hard" onclick="selectLevel('hard')">🔴 صعب</button>
-</div>
-
-<button class="primary" id="startBtn" onclick="start()">ابدأ التحدي</button>
-<p class="center small" id="bestText">أفضل نتيجة: 0 / 10</p>
-</section>
-
-<section class="card hidden" id="game">
-<div class="progress-head">
-<span id="roundLabel"></span>
-<span id="scoreLabel"></span>
-</div>
-<div class="track"><div class="fill" id="progress"></div></div>
-<span class="tag" id="category">ZERO CHALLENGE</span>
-<div class="question" id="question"></div>
-<div class="answers" id="answers"></div>
-<div class="feedback" id="feedback"></div>
-<button class="primary hidden" id="nextBtn" onclick="nextQuestion()">السؤال التالي</button>
-</section>
-
-<section class="card hidden center" id="result">
-<span class="tag">CHALLENGE COMPLETE</span>
-<h1 id="resultTitle">انتهى التحدي!</h1>
-<div class="big-score" id="finalScore">0/10</div>
-<p id="resultText"></p>
-<p class="small" id="bestResult"></p>
-<button class="primary" id="againBtn" onclick="start()">العب مرة أخرى</button>
-<button class="secondary" id="shareBtn" onclick="shareResult()">شارك نتيجتك</button>
-<button class="secondary" id="whatsappBtn" onclick="shareWhatsApp()">تحدّى أصحابك على واتساب</button>
-<button class="secondary" id="homeBtn" onclick="goHome()">الرئيسية</button>
-</section>
-</div>
-
-<script>
-const bank = {
-easy:[
-["ما الشيء الذي له أسنان ولا يعض؟","المشط","التمساح","What has teeth but cannot bite?","A comb","A crocodile"],
-["كم عدد أيام الأسبوع؟","7","8","How many days are in a week?","7","8"],
-["ما لون السماء غالبًا في النهار؟","أزرق","أخضر","What color is the sky usually during the day?","Blue","Green"],
-["ما الشيء الذي نكتب به؟","القلم","الملعقة","What do we write with?","A pen","A spoon"],
-["كم يساوي 5 + 5؟","10","15","What is 5 + 5?","10","15"],
-["ما الحيوان المعروف بملك الغابة؟","الأسد","الحصان","Which animal is known as the king of the jungle?","The lion","The horse"],
-["ما الشيء الذي نشربه ولا لون له؟","الماء","الزيت","What do we drink that has no color?","Water","Oil"],
-["كم شهرًا في السنة؟","12","10","How many months are in a year?","12","10"],
-["ما الشيء الذي يضيء في الليل؟","القمر","الحجر","What shines at night?","The moon","A stone"],
-["ما عاصمة مصر؟","القاهرة","الإسكندرية","What is the capital of Egypt?","Cairo","Alexandria"],
-["أيهما أكبر: 20 أم 15؟","20","15","Which is bigger: 20 or 15?","20","15"],
-["ما الحيوان الذي يعطي الحليب؟","البقرة","النمر","Which animal gives milk?","A cow","A tiger"],
-["كم عينًا للإنسان؟","2","3","How many eyes does a human have?","2","3"],
-["ما الشيء الذي نستخدمه لمعرفة الوقت؟","الساعة","الوسادة","What do we use to tell time?","A clock","A pillow"],
-["ما عكس كلمة طويل؟","قصير","سريع","What is the opposite of tall?","Short","Fast"]
-],
-medium:[
-["شيء كلما أخذت منه كبر. ما هو؟","الحفرة","العمر","Something gets bigger the more you take away from it. What is it?","A hole","Age"],
-["لو تجاوزت الشخص صاحب المركز الثاني في سباق، تصبح في أي مركز؟","الثاني","الأول","If you pass the person in second place, what place are you in?","Second","First"],
-["أيهما أثقل: كيلو حديد أم كيلو قطن؟","متساويان","الحديد","Which is heavier: a kilogram of iron or cotton?","They weigh the same","Iron"],
-["لديك 10 أسماك في حوض، غرق منها 2. كم بقي؟","10","8","You have 10 fish in a tank. Two drown. How many remain?","10","8"],
-["كم مرة تستطيع طرح الرقم 5 من 25؟","مرة واحدة","خمس مرات","How many times can you subtract 5 from 25?","Once","Five times"],
-["ما الذي يمكنك كسره دون لمسه؟","الوعد","الزجاج","What can be broken without being touched?","A promise","Glass"],
-["رجل خرج تحت المطر ولم تبتل شعرة من رأسه. لماذا؟","كان أصلع","كان يجري","A man walked in the rain and no hair got wet. Why?","He was bald","He was running"],
-["ما الشيء الذي تملكه ويستخدمه الناس أكثر منك؟","اسمك","هاتفك","What belongs to you but others use more?","Your name","Your phone"],
-["5 آلات تصنع 5 قطع في 5 دقائق. كم تحتاج 100 آلة لصنع 100 قطعة؟","5 دقائق","100 دقيقة","5 machines make 5 items in 5 minutes. How long for 100 machines to make 100?","5 minutes","100 minutes"],
-["إذا كان لديك 3 برتقالات وأخذت واحدة، فكم معك؟","واحدة","ثلاث","You have 3 oranges and take one. How many do you have?","One","Three"],
-["ما الشيء الذي يزداد بللًا كلما جفف؟","المنشفة","الإسفنجة","What gets wetter as it dries?","A towel","A sponge"],
-["ما الذي يظهر مرة في الدقيقة ومرتين في اللحظة؟","حرف الميم","حرف الألف","What appears once in a minute and twice in a moment?","The letter M","The letter A"],
-["ما الشيء الذي له عين واحدة ولا يرى؟","الإبرة","الإنسان","What has one eye but cannot see?","A needle","A person"],
-["ما العدد التالي: 2، 4، 8، 16؟","32","24","What comes next: 2, 4, 8, 16?","32","24"],
-["ما الشيء الذي يسمع بلا أذن ويتكلم بلا لسان؟","الصدى","الراديو","What hears without ears and speaks without a tongue?","An echo","A radio"]
-],
-hard:[
-["أمامك 3 مفاتيح وخلف باب مصباح واحد. تدخل الغرفة مرة واحدة. كيف تعرف مفتاحه؟","أشغّل الأول قليلًا ثم أطفئه وأشغّل الثاني؛ المضيء للثاني والدافئ للأول","أجرّب المفاتيح بسرعة","There are 3 switches and one bulb. You may enter once. How do you identify its switch?","Turn one on then off, turn the second on; lit is second and warm is first","Try them quickly"],
-["أب وابنه تعرضا لحادث. الأب توفي والطبيب قال: هذا ابني. كيف؟","الطبيب أمه","الطبيب صديقه","A father dies in an accident. The surgeon says this is my son. How?","The surgeon is his mother","The surgeon is his friend"],
-["إذا كان أمس هو الغد، واليوم هو الجمعة في هذا الافتراض، فما اليوم الحقيقي؟","الأحد","الأربعاء","If yesterday were tomorrow, today would be Friday. What is today really?","Sunday","Wednesday"],
-["لديك شمعة وموقد ومصباح وعود ثقاب واحد. ماذا تشعل أولًا؟","عود الثقاب","الشمعة","You have a candle, stove and lamp, but only one match. What do you light first?","The match","The candle"],
-["في سلة 6 بيضات، أخذ 6 أشخاص بيضة لكل واحد وبقيت بيضة في السلة. كيف؟","آخر شخص أخذ السلة وبداخلها البيضة","كان هناك بيضتان","Six people each take an egg, yet one remains in the basket. How?","The last person takes the basket with the egg inside","There were two eggs"],
-["رجل لديه 4 بنات، ولكل بنت أخ واحد. كم عدد الأبناء؟","5","8","A man has 4 daughters, and each has one brother. How many children?","5","8"],
-["إذا سقطت طائرة على الحدود بين دولتين، أين يدفنون الناجين؟","لا يدفنون الناجين","في الدولة الأقرب","A plane crashes on a border. Where do they bury the survivors?","You don't bury survivors","In the nearest country"],
-["ما العدد الذي إذا ضربته في نفسه ثم أضفت إليه نفسه كان الناتج 12؟","3","4","What number multiplied by itself, then added to itself, equals 12?","3","4"],
-["لديك كوب ماء وكوب عصير. نقلت ملعقة من الماء للعصير ثم ملعقة من الخليط للماء. أيهما يحتوي كمية أكبر من السائل الآخر؟","متساويان","الماء أكثر","You move a spoon of water into juice, then a spoon of the mixture back. Which cup contains more of the other liquid?","They contain equal amounts","The water cup"],
-["ما العدد الذي إذا أضفت إليه نصفه أصبح 15؟","10","12","What number becomes 15 when you add half of it?","10","12"],
-["إذا كان الديك يبيض فوق سطح المنزل، في أي اتجاه تسقط البيضة؟","الديك لا يبيض","اليمين","If a rooster lays an egg on a roof, which way does it fall?","Roosters don't lay eggs","Right"],
-["ما الشيء الذي إذا نطقت اسمه اختفى؟","الصمت","الظل","If you say my name, I disappear. What am I?","Silence","A shadow"],
-["ما الذي يمكنك إمساكه بيدك اليمنى ولا يمكنك إمساكه بيدك اليسرى؟","كوعك الأيسر","يدك اليمنى","What can you hold with your right hand but not your left?","Your left elbow","Your right hand"],
-["ما الشيء الذي له مدن بلا بيوت وأنهار بلا ماء؟","الخريطة","الحديقة","What has cities without houses and rivers without water?","A map","A garden"],
-["أيهما أسرع: الضوء أم الصوت؟","الضوء","الصوت","Which is faster: light or sound?","Light","Sound"]
-]
-};
-
-let isEnglish=false;
-let selectedLevel="easy";
-let roundQuestions=[];
-let current=0;
-let score=0;
-let answered=false;
-
-const $=id=>document.getElementById(id);
-const levels=["easy","medium","hard"];
-
-function shuffle(list){
-const a=[...list];
-for(let i=a.length-1;i>0;i--){
-const j=Math.floor(Math.random()*(i+1));
-[a[i],a[j]]=[a[j],a[i]];
-}
-return a;
-}
-
-function selectLevel(level){
-selectedLevel=level;
-document.querySelectorAll(".level").forEach(btn=>{
-btn.classList.toggle("selected",btn.dataset.level===level);
-});
-updateBest();
-}
-
-function levelName(){
-const names={
-easy:isEnglish?"Easy":"سهل",
-medium:isEnglish?"Medium":"متوسط",
-hard:isEnglish?"Hard":"صعب"
-};
-return names[selectedLevel];
-}
-
-function bestKey(){
-return "zeroBest_"+selectedLevel;
-}
-
-function getBest(){
-try{return Number(localStorage.getItem(bestKey())||0);}
-catch(e){return 0;}
-}
-
-function updateBest(){
-$("bestText").textContent=(isEnglish?"Best score: ":"أفضل نتيجة: ")+getBest()+" / 10";
-}
-
-function toggleLanguage(){
-isEnglish=!isEnglish;
-document.documentElement.lang=isEnglish?"en":"ar";
-document.documentElement.dir=isEnglish?"ltr":"rtl";
-$("langBtn").textContent=isEnglish?"عربي":"EN";
-updateStaticText();
-if(!$("game").classList.contains("hidden"))render();
-}
-
-function updateStaticText(){
-$("welcomeTitle").textContent=isEnglish?"Can You Fool The AI?":"هل تستطيع خداع الذكاء الاصطناعي؟";
-$("welcomeText").textContent=isEnglish?"Choose your difficulty and test your brain against ZERO!":"اختر مستوى الصعوبة واختبر ذكاءك أمام ZERO!";
-$("startBtn").textContent=isEnglish?"START CHALLENGE":"ابدأ التحدي";
-$("againBtn").textContent=isEnglish?"PLAY AGAIN":"العب مرة أخرى";
-$("homeBtn").textContent=isEnglish?"HOME":"الرئيسية";
-$("shareBtn").textContent=isEnglish?"Share your result":"شارك نتيجتك";
-$("whatsappBtn").textContent=isEnglish?"Challenge friends on WhatsApp":"تحدّى أصحابك على واتساب";
-$("bestText").textContent=(isEnglish?"Best score: ":"أفضل نتيجة: ")+getBest()+" / 10";
-document.querySelector('[data-level="easy"]').textContent=isEnglish?"🟢 Easy":"🟢 سهل";
-document.querySelector('[data-level="medium"]').textContent=isEnglish?"🟡 Medium":"🟡 متوسط";
-document.querySelector('[data-level="hard"]').textContent=isEnglish?"🔴 Hard":"🔴 صعب";
-}
-
-function start(){
-roundQuestions=shuffle(bank[selectedLevel]).slice(0,10);
-current=0;
-score=0;
-answered=false;
-$("welcome").classList.add("hidden");
-$("result").classList.add("hidden");
-$("game").classList.remove("hidden");
-render();
-}
-
-function render(){
-const q=roundQuestions[current];
-$("roundLabel").textContent=isEnglish?`QUESTION ${current+1} OF 10`:`السؤال ${current+1} من 10`;
-$("scoreLabel").textContent=(isEnglish?"Score: ":"النقاط: ")+score;
-$("progress").style.width=(current/10*100)+"%";
-$("category").textContent=levelName();
-$("question").textContent=q[isEnglish?3:0];
-$("feedback").textContent="";
-$("nextBtn").classList.add("hidden");
-$("nextBtn").textContent=current===9?(isEnglish?"SEE RESULT":"اعرض النتيجة"):(isEnglish?"NEXT QUESTION":"السؤال التالي");
-answered=false;
-
-const answers=shuffle([
-{text:q[isEnglish?4:1],correct:true},
-{text:q[isEnglish?5:2],correct:false}
-]);
-$("answers").innerHTML="";
-answers.forEach(item=>{
-const btn=document.createElement("button");
-btn.className="answer";
-btn.textContent=item.text;
-btn.onclick=()=>choose(btn,item.correct);
-$("answers").appendChild(btn);
-});
-}
-
-function choose(button,correct){
-if(answered)return;
-answered=true;
-const buttons=[...$("answers").children];
-buttons.forEach(b=>b.disabled=true);
-
-if(correct){
-score++;
-button.classList.add("correct");
-$("feedback").textContent=isEnglish?"Correct! Excellent!":"إجابة صحيحة! ممتاز.";
-$("feedback").style.color="var(--green)";
-}else{
-button.classList.add("wrong");
-const q=roundQuestions[current];
-const correctText=q[isEnglish?4:1];
-buttons.forEach(b=>{if(b.textContent===correctText)b.classList.add("correct");});
-$("feedback").textContent=isEnglish?"Wrong answer. Keep going!":"إجابة خاطئة. كمّل التحدي!";
-$("feedback").style.color="var(--red)";
-}
-$("scoreLabel").textContent=(isEnglish?"Score: ":"النقاط: ")+score;
-$("nextBtn").classList.remove("hidden");
-}
-
-function nextQuestion(){
-if(current<9){
-current++;
-render();
-}else finish();
-}
-
-function finish(){
-$("game").classList.add("hidden");
-$("result").classList.remove("hidden");
-if(score>getBest()){
-try{localStorage.setItem(bestKey(),score);}catch(e){}
-}
-$("finalScore").textContent=score+"/10";
-$("resultTitle").textContent=isEnglish?"Challenge complete!":"انتهى التحدي!";
-$("resultText").textContent=isEnglish?`Level: ${levelName()} — You got ${score} out of 10.`:`المستوى: ${levelName()} — نتيجتك ${score} من 10.`;
-$("bestResult").textContent=(isEnglish?"Best score: ":"أفضل نتيجة: ")+getBest()+" / 10";
-updateBest();
-}
-
-function goHome(){
-$("result").classList.add("hidden");
-$("game").classList.add("hidden");
-$("welcome").classList.remove("hidden");
-updateStaticText();
-}
-
-function shareResult(){
-const message=isEnglish
-?`I scored ${score}/10 on ZERO - ${levelName()} level! Can you beat me? https://zero-ai-game-new.hosh88958.workers.dev`
-:`جبت ${score} من 10 في لعبة ZERO بمستوى ${levelName()}! تقدر تتفوق عليّ؟ https://zero-ai-game-new.hosh88958.workers.dev`;
-if(navigator.share){
-navigator.share({title:"ZERO - Can You Fool The AI?",text:message}).catch(()=>{});
-}else{
-prompt(isEnglish?"Copy your result:":"انسخ نتيجتك:",message);
-}
-}
-
-function shareWhatsApp(){
-const message=isEnglish
-?`I scored ${score}/10 on ZERO - ${levelName()} level! Can you beat me? https://zero-ai-game-new.hosh88958.workers.dev`
-:`جبت ${score} من 10 في ZERO بمستوى ${levelName()}! اتحداك تتفوق عليّ: https://zero-ai-game-new.hosh88958.workers.dev`;
-window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
-}
-
-updateStaticText();
-</script>
-</body>
-</html>
+<!DOCTYPE html>  <html lang="ar" dir="rtl">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<meta name="theme-color" content="#100d20">  
+<title>ZERO - Can You Fool The AI?</title>  
+<style>  
+:root{--bg:#0c0a17;--panel:#171329;--purple:#9b6cff;--pink:#ff4fa3;--text:#f7f3ff;--muted:#aaa1c1;--green:#42d6a4;--red:#ff6584}  
+*{box-sizing:border-box}  
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#30204c 0,transparent 35%),radial-gradient(circle at 90% 85%,#3b153e 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}  
+.app{width:min(100%,560px)}  
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}  
+.logo{font-weight:1000;font-size:28px;letter-spacing:4px;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;color:transparent}  
+.lang{border:1px solid #55466f;background:#1b1630;color:white;border-radius:20px;padding:8px 14px;font-weight:700}  
+.card{background:linear-gradient(145deg,rgba(31,25,53,.97),rgba(19,15,34,.97));border:1px solid #49365f;border-radius:25px;padding:25px;box-shadow:0 20px 70px #0008}  
+h1{font-size:clamp(27px,7vw,38px);line-height:1.25;margin:8px 0 12px}  
+p{color:var(--muted);line-height:1.8}  
+.tag{display:inline-block;border:1px solid #644b86;color:#d7c4ff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:800}  
+.primary{width:100%;border:0;border-radius:15px;padding:16px 20px;margin-top:16px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-size:17px;font-weight:900;cursor:pointer}  
+.secondary,.level{width:100%;border:1px solid #55466f;background:#211a38;color:white;border-radius:13px;padding:14px;margin-top:10px;font-weight:800;cursor:pointer}  
+.level.selected{border-color:var(--pink);background:#38234d;box-shadow:0 0 0 1px var(--pink)}  
+.progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:9px}  
+.track{height:8px;background:#342b48;border-radius:20px;overflow:hidden;margin-bottom:23px}  
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .3s}  
+.question{font-size:23px;font-weight:850;line-height:1.6;margin:12px 0 22px}  
+.answers{display:grid;gap:12px}  
+.answer{width:100%;text-align:start;padding:16px;border-radius:15px;border:1px solid #55466f;background:#211a38;color:var(--text);font-size:16px;font-weight:750;cursor:pointer}  
+.answer:disabled{cursor:default}  
+.answer.correct{border-color:var(--green);background:#15382f}  
+.answer.wrong{border-color:var(--red);background:#3a1b2b}  
+.feedback{min-height:28px;margin-top:14px;font-weight:800}  
+.center{text-align:center}  
+.big-score{font-size:56px;font-weight:1000;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;color:transparent;margin:8px}  
+.hidden{display:none!important}  
+.small{font-size:12px;color:var(--muted)}  
+.zero-character{text-align:center;padding:22px 18px;margin-bottom:22px;border:1px solid #62458b;border-radius:20px;background:radial-gradient(circle,#38245c 0%,#171329 70%);box-shadow:0 0 30px #9b6cff22}  
+.zero-eye{width:75px;height:75px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:42px;color:#ff4fa3;background:#0c0a17;border:2px solid #9b6cff;box-shadow:0 0 25px #9b6cff;animation:zeroPulse 2s infinite alternate}  
+.zero-name{font-size:25px;font-weight:1000;letter-spacing:8px;margin-top:12px;color:#c6a5ff}  
+.zero-message{margin-top:12px;color:#f7f3ff;line-height:1.9;font-size:14px}  
+.zero-status{margin-top:12px;font-size:10px;letter-spacing:3px;color:#42d6a4}  
+@keyframes zeroPulse{from{box-shadow:0 0 10px #9b6cff}to{box-shadow:0 0 35px #ff4fa3}}  
+@media(max-width:420px){.card{padding:20px}.question{font-size:20px}.logo{font-size:24px}}  
+</style>  
+</head>  
+<body>  
+<div class="app">  
+<div class="top">  
+<div class="logo">ZERO<span style="color:white">.</span></div>  
+<button class="lang" id="langBtn" onclick="toggleLanguage()">EN</button>  
+</div>  <section class="card" id="welcome">  
+<div class="zero-character">  
+<div class="zero-eye">◉</div>  
+<div class="zero-name">ZERO</div>  
+<div class="zero-message" id="zeroMessage">أنا ZERO... كنت أراقبك قبل أن تبدأ. هل أنت مستعد لاكتشاف الحقيقة؟</div>  
+<div class="zero-status">● SYSTEM ONLINE</div>  
+</div>  
+<span class="tag">THE AI CHALLENGE</span>  
+<h1 id="welcomeTitle">هل تستطيع خداع الذكاء الاصطناعي؟</h1>  
+<p id="welcomeText">اختر مستوى الصعوبة واختبر ذكاءك أمام ZERO!</p>  
+<div id="levels">  
+<button class="level selected" data-level="easy" onclick="selectLevel('easy')">🟢 سهل</button>  
+<button class="level" data-level="medium" onclick="selectLevel('medium')">🟡 متوسط</button>  
+<button class="level" data-level="hard" onclick="selectLevel('hard')">🔴 صعب</button>  
+</div>  
+<button class="primary" id="startBtn" onclick="start()">ابدأ التحدي</button>  
+<p class="center small" id="bestText">أفضل نتيجة: 0 / 10</p>  
+</section>  <section class="card hidden" id="game">  
+<div class="progress-head">  
+<span id="roundLabel"></span>  
+<span id="scoreLabel"></span>  
+</div>  
+<div class="track"><div class="fill" id="progress"></div></div>  
+<span class="tag" id="category">ZERO CHALLENGE</span>  
+<div class="question" id="question"></div>  
+<div class="answers" id="answers"></div>  
+<div class="feedback" id="feedback"></div>  
+<button class="primary hidden" id="nextBtn" onclick="nextQuestion()">السؤال التالي</button>  
+</section>  <section class="card hidden center" id="result">  
+<span class="tag">CHALLENGE COMPLETE</span>  
+<h1 id="resultTitle">انتهى التحدي!</h1>  
+<div class="big-score" id="finalScore">0/10</div>  
+<p id="resultText"></p>  
+<p class="small" id="bestResult"></p>  
+<button class="primary" id="againBtn" onclick="start()">العب مرة أخرى</button>  
+<button class="secondary" id="shareBtn" onclick="shareResult()">شارك نتيجتك</button>  
+<button class="secondary" id="whatsappBtn" onclick="shareWhatsApp()">تحدّى أصحابك على واتساب</button>  
+<button class="secondary" id="homeBtn" onclick="goHome()">الرئيسية</button>  
+</section>  
+</div>  <script>  
+const bank = {  
+easy:[  
+["ما الشيء الذي له أسنان ولا يعض؟","المشط","التمساح","What has teeth but cannot bite?","A comb","A crocodile"],  
+["كم عدد أيام الأسبوع؟","7","8","How many days are in a week?","7","8"],  
+["ما لون السماء غالبًا في النهار؟","أزرق","أخضر","What color is the sky usually during the day?","Blue","Green"],  
+["ما الشيء الذي نكتب به؟","القلم","الملعقة","What do we write with?","A pen","A spoon"],  
+["كم يساوي 5 + 5؟","10","15","What is 5 + 5?","10","15"],  
+["ما الحيوان المعروف بملك الغابة؟","الأسد","الحصان","Which animal is known as the king of the jungle?","The lion","The horse"],  
+["ما الشيء الذي نشربه ولا لون له؟","الماء","الزيت","What do we drink that has no color?","Water","Oil"],  
+["كم شهرًا في السنة؟","12","10","How many months are in a year?","12","10"],  
+["ما الشيء الذي يضيء في الليل؟","القمر","الحجر","What shines at night?","The moon","A stone"],  
+["ما عاصمة مصر؟","القاهرة","الإسكندرية","What is the capital of Egypt?","Cairo","Alexandria"],  
+["أيهما أكبر: 20 أم 15؟","20","15","Which is bigger: 20 or 15?","20","15"],  
+["ما الحيوان الذي يعطي الحليب؟","البقرة","النمر","Which animal gives milk?","A cow","A tiger"],  
+["كم عينًا للإنسان؟","2","3","How many eyes does a human have?","2","3"],  
+["ما الشيء الذي نستخدمه لمعرفة الوقت؟","الساعة","الوسادة","What do we use to tell time?","A clock","A pillow"],  
+["ما عكس كلمة طويل؟","قصير","سريع","What is the opposite of tall?","Short","Fast"]  
+],  
+medium:[  
+["شيء كلما أخذت منه كبر. ما هو؟","الحفرة","العمر","Something gets bigger the more you take away from it. What is it?","A hole","Age"],  
+["لو تجاوزت الشخص صاحب المركز الثاني في سباق، تصبح في أي مركز؟","الثاني","الأول","If you pass the person in second place, what place are you in?","Second","First"],  
+["أيهما أثقل: كيلو حديد أم كيلو قطن؟","متساويان","الحديد","Which is heavier: a kilogram of iron or cotton?","They weigh the same","Iron"],  
+["لديك 10 أسماك في حوض، غرق منها 2. كم بقي؟","10","8","You have 10 fish in a tank. Two drown. How many remain?","10","8"],  
+["كم مرة تستطيع طرح الرقم 5 من 25؟","مرة واحدة","خمس مرات","How many times can you subtract 5 from 25?","Once","Five times"],  
+["ما الذي يمكنك كسره دون لمسه؟","الوعد","الزجاج","What can be broken without being touched?","A promise","Glass"],  
+["رجل خرج تحت المطر ولم تبتل شعرة من رأسه. لماذا؟","كان أصلع","كان يجري","A man walked in the rain and no hair got wet. Why?","He was bald","He was running"],  
+["ما الشيء الذي تملكه ويستخدمه الناس أكثر منك؟","اسمك","هاتفك","What belongs to you but others use more?","Your name","Your phone"],  
+["5 آلات تصنع 5 قطع في 5 دقائق. كم تحتاج 100 آلة لصنع 100 قطعة؟","5 دقائق","100 دقيقة","5 machines make 5 items in 5 minutes. How long for 100 machines to make 100?","5 minutes","100 minutes"],  
+["إذا كان لديك 3 برتقالات وأخذت واحدة، فكم معك؟","واحدة","ثلاث","You have 3 oranges and take one. How many do you have?","One","Three"],  
+["ما الشيء الذي يزداد بللًا كلما جفف؟","المنشفة","الإسفنجة","What gets wetter as it dries?","A towel","A sponge"],  
+["ما الذي يظهر مرة في الدقيقة ومرتين في اللحظة؟","حرف الميم","حرف الألف","What appears once in a minute and twice in a moment?","The letter M","The letter A"],  
+["ما الشيء الذي له عين واحدة ولا يرى؟","الإبرة","الإنسان","What has one eye but cannot see?","A needle","A person"],  
+["ما العدد التالي: 2، 4، 8، 16؟","32","24","What comes next: 2, 4, 8, 16?","32","24"],  
+["ما الشيء الذي يسمع بلا أذن ويتكلم بلا لسان؟","الصدى","الراديو","What hears without ears and speaks without a tongue?","An echo","A radio"]  
+],  
+hard:[  
+["أمامك 3 مفاتيح وخلف باب مصباح واحد. تدخل الغرفة مرة واحدة. كيف تعرف مفتاحه؟","أشغّل الأول قليلًا ثم أطفئه وأشغّل الثاني؛ المضيء للثاني والدافئ للأول","أجرّب المفاتيح بسرعة","There are 3 switches and one bulb. You may enter once. How do you identify its switch?","Turn one on then off, turn the second on; lit is second and warm is first","Try them quickly"],  
+["أب وابنه تعرضا لحادث. الأب توفي والطبيب قال: هذا ابني. كيف؟","الطبيب أمه","الطبيب صديقه","A father dies in an accident. The surgeon says this is my son. How?","The surgeon is his mother","The surgeon is his friend"],  
+["إذا كان أمس هو الغد، واليوم هو الجمعة في هذا الافتراض، فما اليوم الحقيقي؟","الأحد","الأربعاء","If yesterday were tomorrow, today would be Friday. What is today really?","Sunday","Wednesday"],  
+["لديك شمعة وموقد ومصباح وعود ثقاب واحد. ماذا تشعل أولًا؟","عود الثقاب","الشمعة","You have a candle, stove and lamp, but only one match. What do you light first?","The match","The candle"],  
+["في سلة 6 بيضات، أخذ 6 أشخاص بيضة لكل واحد وبقيت بيضة في السلة. كيف؟","آخر شخص أخذ السلة وبداخلها البيضة","كان هناك بيضتان","Six people each take an egg, yet one remains in the basket. How?","The last person takes the basket with the egg inside","There were two eggs"],  
+["رجل لديه 4 بنات، ولكل بنت أخ واحد. كم عدد الأبناء؟","5","8","A man has 4 daughters, and each has one brother. How many children?","5","8"],  
+["إذا سقطت طائرة على الحدود بين دولتين، أين يدفنون الناجين؟","لا يدفنون الناجين","في الدولة الأقرب","A plane crashes on a border. Where do they bury the survivors?","You don't bury survivors","In the nearest country"],  
+["ما العدد الذي إذا ضربته في نفسه ثم أضفت إليه نفسه كان الناتج 12؟","3","4","What number multiplied by itself, then added to itself, equals 12?","3","4"],  
+["لديك كوب ماء وكوب عصير. نقلت ملعقة من الماء للعصير ثم ملعقة من الخليط للماء. أيهما يحتوي كمية أكبر من السائل الآخر؟","متساويان","الماء أكثر","You move a spoon of water into juice, then a spoon of the mixture back. Which cup contains more of the other liquid?","They contain equal amounts","The water cup"],  
+["ما العدد الذي إذا أضفت إليه نصفه أصبح 15؟","10","12","What number becomes 15 when you add half of it?","10","12"],  
+["إذا كان الديك يبيض فوق سطح المنزل، في أي اتجاه تسقط البيضة؟","الديك لا يبيض","اليمين","If a rooster lays an egg on a roof, which way does it fall?","Roosters don't lay eggs","Right"],  
+["ما الشيء الذي إذا نطقت اسمه اختفى؟","الصمت","الظل","If you say my name, I disappear. What am I?","Silence","A shadow"],  
+["ما الذي يمكنك إمساكه بيدك اليمنى ولا يمكنك إمساكه بيدك اليسرى؟","كوعك الأيسر","يدك اليمنى","What can you hold with your right hand but not your left?","Your left elbow","Your right hand"],  
+["ما الشيء الذي له مدن بلا بيوت وأنهار بلا ماء؟","الخريطة","الحديقة","What has cities without houses and rivers without water?","A map","A garden"],  
+["أيهما أسرع: الضوء أم الصوت؟","الضوء","الصوت","Which is faster: light or sound?","Light","Sound"]  
+]  
+};  
+  
+let isEnglish=false;  
+let selectedLevel="easy";  
+let roundQuestions=[];  
+let current=0;  
+let score=0;  
+let answered=false;  
+  
+const $=id=>document.getElementById(id);  
+  
+function shuffle(list){  
+const a=[...list];  
+for(let i=a.length-1;i>0;i--){  
+const j=Math.floor(Math.random()*(i+1));  
+[a[i],a[j]]=[a[j],a[i]];  
+}  
+return a;  
+}  
+  
+function selectLevel(level){  
+selectedLevel=level;  
+document.querySelectorAll(".level").forEach(btn=>{  
+btn.classList.toggle("selected",btn.dataset.level===level);  
+});  
+updateBest();  
+}  
+  
+function levelName(){  
+const names={  
+easy:isEnglish?"Easy":"سهل",  
+medium:isEnglish?"Medium":"متوسط",  
+hard:isEnglish?"Hard":"صعب"  
+};  
+return names[selectedLevel];  
+}  
+  
+function bestKey(){return "zeroBest_"+selectedLevel}  
+  
+function getBest(){  
+try{return Number(localStorage.getItem(bestKey())||0)}  
+catch(e){return 0}  
+}  
+  
+function updateBest(){  
+$("bestText").textContent=(isEnglish?"Best score: ":"أفضل نتيجة: ")+getBest()+" / 10";  
+}  
+  
+function toggleLanguage(){  
+isEnglish=!isEnglish;  
+document.documentElement.lang=isEnglish?"en":"ar";  
+document.documentElement.dir=isEnglish?"ltr":"rtl";  
+$("langBtn").textContent=isEnglish?"عربي":"EN";  
+updateStaticText();  
+if(!$("game").classList.contains("hidden"))render();  
+}  
+  
+function updateStaticText(){  
+$("welcomeTitle").textContent=isEnglish?"Can You Fool The AI?":"هل تستطيع خداع الذكاء الاصطناعي؟";  
+$("welcomeText").textContent=isEnglish?"Choose your difficulty and test your brain against ZERO!":"اختر مستوى الصعوبة واختبر ذكاءك أمام ZERO!";  
+$("zeroMessage").textContent=isEnglish?"I'm ZERO... I was watching you before you started. Are you ready to discover the truth?":"أنا ZERO... كنت أراقبك قبل أن تبدأ. هل أنت مستعد لاكتشاف الحقيقة؟";  
+$("startBtn").textContent=isEnglish?"START CHALLENGE":"ابدأ التحدي";  
+$("againBtn").textContent=isEnglish?"PLAY AGAIN":"العب مرة أخرى";  
+$("homeBtn").textContent=isEnglish?"HOME":"الرئيسية";  
+$("shareBtn").textContent=isEnglish?"Share your result":"شارك نتيجتك";  
+$("whatsappBtn").textContent=isEnglish?"Challenge friends on WhatsApp":"تحدّى أصحابك على واتساب";  
+$("bestText").textContent=(isEnglish?"Best score: ":"أفضل نتيجة: ")+getBest()+" / 10";  
+document.querySelector('[data-level="easy"]').textContent=isEnglish?"🟢 Easy":"🟢 سهل";  
+document.querySelector('[data-level="medium"]').textContent=isEnglish?"🟡 Medium":"🟡 متوسط";  
+document.querySelector('[data-level="hard"]').textContent=isEnglish?"🔴 Hard":"🔴 صعب";  
+}  
+  
+function start(){  
+roundQuestions=shuffle(bank[selectedLevel]).slice(0,10);  
+current=0;score=0;answered=false;  
+$("welcome").classList.add("hidden");  
+$("result").classList.add("hidden");  
+$("game").classList.remove("hidden");  
+render();  
+}  
+  
+function render(){  
+const q=roundQuestions[current];  
+$("roundLabel").textContent=isEnglish?`QUESTION ${current+1} OF 10`:`السؤال ${current+1} من 10`;  
+$("scoreLabel").textContent=(isEnglish?"Score: ":"النقاط: ")+score;  
+$("progress").style.width=(current/10*100)+"%";  
+$("category").textContent=levelName();  
+$("question").textContent=q[isEnglish?3:0];  
+$("feedback").textContent="";  
+$("nextBtn").classList.add("hidden");  
+$("nextBtn").textContent=current===9?(isEnglish?"SEE RESULT":"اعرض النتيجة"):(isEnglish?"NEXT QUESTION":"السؤال التالي");  
+answered=false;  
+const answers=shuffle([{text:q[isEnglish?4:1],correct:true},{text:q[isEnglish?5:2],correct:false}]);  
+$("answers").innerHTML="";  
+answers.forEach(item=>{  
+const btn=document.createElement("button");  
+btn.className="answer";  
+btn.textContent=item.text;  
+btn.onclick=()=>choose(btn,item.correct);  
+$("answers").appendChild(btn);  
+});  
+}  
+  
+function choose(button,correct){  
+if(answered)return;  
+answered=true;  
+const buttons=[...$("answers").children];  
+buttons.forEach(b=>b.disabled=true);  
+if(correct){  
+score++;  
+button.classList.add("correct");  
+$("feedback").textContent=isEnglish?"Correct! Excellent!":"إجابة صحيحة! ممتاز.";  
+$("feedback").style.color="var(--green)";  
+}else{  
+button.classList.add("wrong");  
+const q=roundQuestions[current];  
+const correctText=q[isEnglish?4:1];  
+buttons.forEach(b=>{if(b.textContent===correctText)b.classList.add("correct")});  
+$("feedback").textContent=isEnglish?"Wrong answer. Keep going!":"إجابة خاطئة. كمّل التحدي!";  
+$("feedback").style.color="var(--red)";  
+}  
+$("scoreLabel").textContent=(isEnglish?"Score: ":"النقاط: ")+score;  
+$("nextBtn").classList.remove("hidden");  
+}  
+  
+function nextQuestion(){  
+if(current<9){current++;render()}  
+else finish();  
+}  
+  
+function finish(){  
+$("game").classList.add("hidden");  
+$("result").classList.remove("hidden");  
+if(score>getBest()){  
+try{localStorage.setItem(bestKey(),score)}catch(e){}  
+}  
+$("finalScore").textContent=score+"/10";  
+$("resultTitle").textContent=isEnglish?"Challenge complete!":"انتهى التحدي!";  
+$("resultText").textContent=isEnglish?`Level: ${levelName()} — You got ${score} out of 10.`:`المستوى: ${levelName()} — نتيجتك ${score} من 10.`;  
+$("bestResult").textContent=(isEnglish?"Best score: ":"أفضل نتيجة: ")+getBest()+" / 10";  
+updateBest();  
+}  
+  
+function goHome(){  
+$("result").classList.add("hidden");  
+$("game").classList.add("hidden");  
+$("welcome").classList.remove("hidden");  
+updateStaticText();  
+}  
+  
+function shareResult(){  
+const message=isEnglish?`I scored ${score}/10 on ZERO - ${levelName()} level! Can you beat me? https://zero-ai-game-new.hosh88958.workers.dev`:`جبت ${score} من 10 في لعبة ZERO بمستوى ${levelName()}! تقدر تتفوق عليّ؟ https://zero-ai-game-new.hosh88958.workers.dev`;  
+if(navigator.share){navigator.share({title:"ZERO - Can You Fool The AI?",text:message}).catch(()=>{})}  
+else{prompt(isEnglish?"Copy your result:":"انسخ نتيجتك:",message)}  
+}  
+  
+function shareWhatsApp(){  
+const message=isEnglish?`I scored ${score}/10 on ZERO - ${levelName()} level! Can you beat me? https://zero-ai-game-new.hosh88958.workers.dev`:`جبت ${score} من 10 في ZERO بمستوى ${levelName()}! اتحداك تتفوق عليّ: https://zero-ai-game-new.hosh88958.workers.dev`;  
+window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");  
+}  
+  
+updateStaticText();  
+</script>  </body>  
+</html>  
