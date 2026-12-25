@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,7 +7,7 @@
 <meta name="theme-color" content="#100d20">
 <title>ZERO - Can You Fool The AI?</title>
 <style>
-:root{--bg:#0c0a17;--panel:#171329;--panel2:#211a38;--purple:#9b6cff;--pink:#ff4fa3;--text:#f7f3ff;--muted:#aaa1c1;--green:#42d6a4;--red:#ff6584}
+:root{--bg:#0c0a17;--panel:#171329;--purple:#9b6cff;--pink:#ff4fa3;--text:#f7f3ff;--muted:#aaa1c1;--green:#42d6a4;--red:#ff6584}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#30204c 0,transparent 35%),radial-gradient(circle at 90% 85%,#3b153e 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
 .app{width:min(100%,560px)}
@@ -18,20 +19,18 @@ h1{font-size:clamp(27px,7vw,38px);line-height:1.25;margin:8px 0 12px}
 p{color:var(--muted);line-height:1.8}
 .tag{display:inline-block;border:1px solid #644b86;color:#d7c4ff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:1px}
 .primary{width:100%;border:0;border-radius:15px;padding:16px 20px;margin-top:16px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 8px 25px #9b6cff40}
-.secondary{border:1px solid #55466f;background:#211a38;color:white;border-radius:13px;padding:12px 16px;font-weight:800;cursor:pointer}
+.secondary{width:100%;border:1px solid #55466f;background:#211a38;color:white;border-radius:13px;padding:12px 16px;margin-top:10px;font-weight:800;cursor:pointer}
 .progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:0 2px 9px}
 .track{height:8px;background:#342b48;border-radius:20px;overflow:hidden;margin-bottom:23px}
 .fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .3s}
 .question{font-size:23px;font-weight:850;line-height:1.6;margin:12px 0 22px}
 .answers{display:grid;gap:12px}
 .answer{width:100%;text-align:start;padding:16px;border-radius:15px;border:1px solid #55466f;background:#211a38;color:var(--text);font-size:16px;font-weight:750;cursor:pointer;transition:.2s}
-.answer:hover{border-color:var(--purple);transform:translateY(-2px);background:#2b2145}
-.answer:disabled{cursor:default;transform:none}
+.answer:hover{border-color:var(--purple);background:#2b2145}
+.answer:disabled{cursor:default}
 .answer.correct{border-color:var(--green);background:#15382f}
 .answer.wrong{border-color:var(--red);background:#3a1b2b}
 .feedback{min-height:28px;margin-top:14px;font-weight:800}
-.row{display:flex;gap:10px;align-items:center}
-.row>*{flex:1}
 .center{text-align:center}
 .big-score{font-size:56px;font-weight:1000;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;color:transparent;margin:8px}
 .hidden{display:none!important}
@@ -56,7 +55,10 @@ p{color:var(--muted);line-height:1.8}
   </section>
 
   <section class="card hidden" id="game">
-    <div class="progress-head"><span id="roundLabel">التحدي 1 من 10</span><span id="scoreLabel">النقاط: 0</span></div>
+    <div class="progress-head">
+      <span id="roundLabel">التحدي 1 من 10</span>
+      <span id="scoreLabel">النقاط: 0</span>
+    </div>
     <div class="track"><div class="fill" id="progress"></div></div>
     <span class="tag" id="category">ذكاء وخداع</span>
     <div class="question" id="question"></div>
@@ -72,62 +74,64 @@ p{color:var(--muted);line-height:1.8}
     <p id="resultText">نتيجتك</p>
     <p class="small" id="bestResult"></p>
     <button class="primary" id="againBtn" onclick="start()">العب جولة جديدة</button>
-    <button class="secondary" style="width:100%;margin-top:10px" id="homeBtn" onclick="goHome()">الرئيسية</button>
+    <button class="secondary" id="shareBtn" onclick="shareResult()">شارك نتيجتك</button>
+    <button class="secondary" id="whatsappBtn" onclick="shareWhatsApp()">تحدّى أصحابك على واتساب</button>
+    <button class="secondary" id="homeBtn" onclick="goHome()">الرئيسية</button>
   </section>
 </div>
 
 <script>
 const bank = [
 ["شيء كلما أخذت منه كبر. ما هو؟","الحفرة","العمر","Something gets bigger the more you take away from it. What is it?","A hole","Age","ألغاز"],
-["أمامك 3 مفاتيح وخلف باب مغلق مصباح واحد. يمكنك دخول الغرفة مرة واحدة فقط. كيف تعرف مفتاح المصباح؟","أشغّل الأول قليلًا ثم أطفئه وأشغّل الثاني، ثم أدخل: المضيء للثاني والدافئ للأول","أجرّب المفاتيح بسرعة","There are 3 switches outside a room and one bulb inside. You may enter once. How do you identify its switch?","Turn one on then off, turn the second on; inside, lit is second and warm is first","Try them quickly","تفكير"],
+["أمامك 3 مفاتيح وخلف باب مصباح واحد. يمكنك دخول الغرفة مرة واحدة. كيف تعرف مفتاحه؟","أشغّل الأول قليلًا ثم أطفئه وأشغّل الثاني؛ المضيء للثاني والدافئ للأول","أجرّب المفاتيح بسرعة","There are 3 switches and one bulb. You may enter once. How do you identify its switch?","Turn one on then off, turn the second on; lit is second and warm is first","Try them quickly","تفكير"],
 ["ما الشيء الذي له أسنان ولا يعض؟","المشط","التمساح","What has teeth but cannot bite?","A comb","A crocodile","ألغاز"],
 ["لو تجاوزت الشخص صاحب المركز الثاني في سباق، تصبح في أي مركز؟","الثاني","الأول","If you pass the person in second place, what place are you in?","Second","First","خداع"],
-["أب وابنه تعرضا لحادث. الأب توفي، والطبيب قال: لا أستطيع إجراء العملية، هذا ابني. كيف؟","الطبيب أمه","الطبيب صديقه","A father dies in an accident. The surgeon says, 'I can't operate; this is my son.' How?","The surgeon is his mother","The surgeon is his friend","تفكير"],
-["ما العدد التالي: 2، 4، 8، 16، ؟","32","24","What comes next: 2, 4, 8, 16, ?","32","24","ذكاء"],
+["أب وابنه تعرضا لحادث. الأب توفي والطبيب قال: هذا ابني. كيف؟","الطبيب أمه","الطبيب صديقه","A father dies in an accident. The surgeon says, this is my son. How?","The surgeon is his mother","The surgeon is his friend","تفكير"],
+["ما العدد التالي: 2، 4، 8، 16؟","32","24","What comes next: 2, 4, 8, 16?","32","24","ذكاء"],
 ["شيء تملكه أنت ويستخدمه الناس أكثر منك. ما هو؟","اسمك","هاتفك","Something belongs to you, but others use it more than you do. What is it?","Your name","Your phone","ألغاز"],
 ["إذا كان أمس هو الغد، فاليوم هو الجمعة. ما اليوم الحقيقي؟","الأحد","الأربعاء","If yesterday were tomorrow, today would be Friday. What is today really?","Sunday","Wednesday","خداع"],
-["أيّهما أثقل: كيلو حديد أم كيلو قطن؟","متساويان","الحديد","Which is heavier: a kilogram of iron or a kilogram of cotton?","They weigh the same","Iron","خداع"],
-["رجل خرج تحت المطر بلا مظلة ولم تبتل شعرة واحدة من رأسه. لماذا؟","كان أصلع","كان المطر خفيفًا","A man walked in the rain without an umbrella, yet not one hair got wet. Why?","He was bald","The rain was light","ألغاز"],
-["لديك شمعة وموقد ومصباح كيروسين، ومعك عود ثقاب واحد. ماذا تشعل أولًا؟","عود الثقاب","الشمعة","You have a candle, a stove and an oil lamp, but only one match. What do you light first?","The match","The candle","خداع"],
+["أيهما أثقل: كيلو حديد أم كيلو قطن؟","متساويان","الحديد","Which is heavier: a kilogram of iron or a kilogram of cotton?","They weigh the same","Iron","خداع"],
+["رجل خرج تحت المطر بلا مظلة ولم تبتل شعرة واحدة من رأسه. لماذا؟","كان أصلع","كان المطر خفيفًا","A man walked in the rain without an umbrella, yet no hair got wet. Why?","He was bald","The rain was light","ألغاز"],
+["لديك شمعة وموقد ومصباح، ومعك عود ثقاب واحد. ماذا تشعل أولًا؟","عود الثقاب","الشمعة","You have a candle, a stove and a lamp, but only one match. What do you light first?","The match","The candle","خداع"],
 ["ما الشيء الذي يمشي بلا قدمين ويبكي بلا عينين؟","السحاب","النهر","What moves without feet and cries without eyes?","A cloud","A river","ألغاز"],
-["إذا كانت 5 آلات تصنع 5 قطع في 5 دقائق، فكم تحتاج 100 آلة لصنع 100 قطعة؟","5 دقائق","100 دقيقة","If 5 machines make 5 items in 5 minutes, how long do 100 machines take to make 100 items?","5 minutes","100 minutes","ذكاء"],
-["أيهما يمكنك أن تمسكه بيدك اليمنى ولا يمكنك إمساكه بيدك اليسرى؟","كوعك الأيسر","يدك اليمنى","What can you hold with your right hand but not with your left?","Your left elbow","Your right hand","خداع"],
+["5 آلات تصنع 5 قطع في 5 دقائق. كم تحتاج 100 آلة لصنع 100 قطعة؟","5 دقائق","100 دقيقة","5 machines make 5 items in 5 minutes. How long do 100 machines take to make 100 items?","5 minutes","100 minutes","ذكاء"],
+["ما الذي يمكنك إمساكه بيدك اليمنى ولا يمكنك إمساكه بيدك اليسرى؟","كوعك الأيسر","يدك اليمنى","What can you hold with your right hand but not your left?","Your left elbow","Your right hand","خداع"],
 ["كل الشهور فيها 28 يومًا على الأقل. صح أم خطأ؟","صح","خطأ","Every month has at least 28 days. True or false?","True","False","خداع"],
-["أنت في غرفة مظلمة وبها مصباح زيت وشمعة ومدفأة. معك عود ثقاب واحد. ماذا تشعل أولًا؟","عود الثقاب","المدفأة","You are in a dark room with an oil lamp, a candle and a fireplace. You have one match. What do you light first?","The match","The fireplace","خداع"],
 ["ما الذي يمكن كسره دون لمسه؟","الوعد","الزجاج","What can be broken without being touched?","A promise","Glass","ألغاز"],
 ["لديك 10 أسماك في حوض، غرق منها 2. كم بقي؟","10","8","You have 10 fish in a tank. Two drown. How many are left?","10","8","خداع"],
-["إذا كان لدى أحمد 3 تفاحات وأخذت منه 2، فكم تفاحة معك؟","2","1","Ahmed has 3 apples. If you take 2 from him, how many do you have?","2","1","خداع"],
+["إذا كان لدى أحمد 3 تفاحات وأخذت منه 2، فكم تفاحة معك؟","2","1","Ahmed has 3 apples. If you take 2, how many do you have?","2","1","خداع"],
 ["ما الرقم الذي إذا ضربته في نفسه ثم أضفت إليه نفسه كان الناتج 12؟","3","4","What number multiplied by itself, then added to itself, equals 12?","3","4","رياضيات"],
-["شيء له رقبة بلا رأس وذراعان بلا يدين. ما هو؟","القميص","الكرسي","Something has a neck without a head and arms without hands. What is it?","A shirt","A chair","ألغاز"],
+["شيء له رقبة بلا رأس وذراعان بلا يدين. ما هو؟","القميص","الكرسي","What has a neck without a head and arms without hands?","A shirt","A chair","ألغاز"],
 ["إذا نطقت اسمي اختفيت. من أنا؟","الصمت","الظل","If you say my name, I disappear. What am I?","Silence","A shadow","ألغاز"],
 ["ما الشيء الذي يزداد بللًا كلما جفف؟","المنشفة","الإسفنجة","What gets wetter as it dries?","A towel","A sponge","ألغاز"],
-["في سلة 6 بيضات، أخذ 6 أشخاص بيضة لكل واحد، ومع ذلك بقيت بيضة في السلة. كيف؟","آخر شخص أخذ السلة وبداخلها البيضة","كان هناك بيضتان","A basket has 6 eggs. Six people each take one, yet one egg remains in the basket. How?","The last person takes the basket with the egg inside","There were two eggs","تفكير"],
-["أيهما يأتي مرة في الدقيقة ومرتين في اللحظة ولا يأتي في ألف سنة؟","حرف الميم","حرف الألف","What appears once in a minute, twice in a moment, but never in a thousand years?","The letter M","The letter A","لغة"],
+["في سلة 6 بيضات، أخذ 6 أشخاص بيضة لكل واحد وبقيت بيضة في السلة. كيف؟","آخر شخص أخذ السلة وبداخلها البيضة","كان هناك بيضتان","Six people each take an egg from a basket, yet one egg remains inside. How?","The last person takes the basket with the egg inside","There were two eggs","تفكير"],
+["ما الذي يظهر مرة في الدقيقة ومرتين في اللحظة ولا يظهر في ألف سنة؟","حرف الميم","حرف الألف","What appears once in a minute, twice in a moment, but never in a thousand years?","The letter M","The letter A","لغة"],
 ["رجل لديه 4 بنات، ولكل بنت أخ واحد. كم عدد الأبناء؟","5","8","A man has 4 daughters, and each daughter has one brother. How many children does he have?","5","8","تفكير"],
 ["ما الشيء الذي كلما زاد نقص؟","العمر المتبقي","المال","What gets less the more it increases?","Time left to live","Money","ألغاز"],
-["إذا سقطت طائرة على الحدود بين دولتين، أين يدفنون الناجين؟","لا يدفنون الناجين","في الدولة الأقرب","If a plane crashes on the border between two countries, where do they bury the survivors?","You don't bury survivors","In the nearest country","خداع"],
+["إذا سقطت طائرة على الحدود بين دولتين، أين يدفنون الناجين؟","لا يدفنون الناجين","في الدولة الأقرب","If a plane crashes on a border, where do they bury the survivors?","You don't bury survivors","In the nearest country","خداع"],
 ["كم مرة تستطيع طرح الرقم 5 من 25؟","مرة واحدة","خمس مرات","How many times can you subtract 5 from 25?","Once","Five times","خداع"],
 ["ما الشيء الذي يرى كل شيء وليس له عيون؟","المرآة","الكاميرا","What sees everything but has no eyes?","A mirror","A camera","ألغاز"],
-["لديك كوب ماء وكوب عصير. نقلت ملعقة من الماء للعصير ثم ملعقة من الخليط إلى الماء. أيهما يحتوي تلوثًا أكبر من الآخر؟","متساويان","الماء أكثر","You move a spoon of water into juice, then a spoon of the mixture back into the water. Which cup has more contamination from the other?","They contain equal amounts","The water cup has more","تفكير"],
-["أنت تقود حافلة. في المحطة الأولى صعد 4، وفي الثانية نزل 2 وصعد 3. ما لون عيني السائق؟","لون عينيّ أنا","لا يمكن معرفته","You are driving a bus. Four get on at the first stop; two get off and three get on at the second. What color are the driver's eyes?","The color of your eyes","Impossible to know","خداع"],
-["ما الشيء الذي لا يدخل إلا إذا ضُرب على رأسه؟","المسمار","المفتاح","What only goes in when you hit it on the head?","A nail","A key","ألغاز"],
-["إذا كان لديك عودان وأضفت إليهما عودين، كم عودًا لديك؟","4","3","If you have two sticks and add two more, how many sticks do you have?","4","3","ذكاء"],
-["ما الشيء الذي يملأ الغرفة ولا يشغل مساحة؟","الضوء","الأثاث","What fills a room but takes up no space?","Light","Furniture","ألغاز"],
-["أيهما أسرع: الضوء أم الصوت؟","الضوء","الصوت","Which is faster: light or sound?","Light","Sound","معلومات"],
-["إذا كان اليوم قبل أمس هو يوم الأحد، فما اليوم؟","الثلاثاء","الأربعاء","If the day before yesterday was Sunday, what day is today?","Tuesday","Wednesday","تفكير"],
-["ما الشيء الذي كلما مشى فقد جزءًا من ذيله؟","إبرة الخياطة","الثعبان","What loses part of its tail as it moves?","A sewing needle","A snake","ألغاز"],
-["في غرفة 4 زوايا، وفي كل زاوية قطة، وكل قطة ترى 3 قطط. كم قطة في الغرفة؟","4","12","A room has 4 corners, with one cat in each corner. Each cat sees 3 cats. How many cats are there?","4","12","تفكير"],
-["ما العدد الذي إذا قلبته أصبح أكبر؟","6","8","Which number becomes larger when turned upside down?","6","8","رياضيات"],
-["شيء تستطيع أن تعطيه لشخص وتحتفظ به في الوقت نفسه. ما هو؟","كلمتك","نقودك","Something you can give someone and still keep. What is it?","Your word","Your money","ألغاز"],
-["إذا كان قطار كهربائي يسير شمالًا والريح جنوبًا، إلى أين يتجه الدخان؟","لا يوجد دخان","جنوبًا","An electric train travels north while the wind blows south. Which way does the smoke go?","There is no smoke","South","خداع"],
-["ما الشيء الذي له مدن بلا بيوت وأنهار بلا ماء؟","الخريطة","الكتاب","What has cities but no houses and rivers but no water?","A map","A book","ألغاز"],
-["لديك 3 صناديق: تفاح، برتقال، ومختلط. كل الملصقات خاطئة. ما أقل عدد من الفواكه تسحبه لتعرف محتوى الصناديق؟","ثمرة واحدة","ثلاث ثمرات","There are boxes labeled apples, oranges, and mixed, but every label is wrong. What is the minimum number of fruits to draw to identify them?","One fruit","Three fruits","تفكير"],
-["ما الذي يصعد ولا ينزل أبدًا؟","العمر","الدخان","What goes up but never comes down?","Your age","Smoke","ألغاز"],
-["إذا كان نصف العدد 20، فما ثلاثة أرباعه؟","30","25","If half a number is 20, what are three quarters of it?","30","25","رياضيات"],
-["ما الشيء الذي يمكنه السفر حول العالم وهو ثابت في مكانه؟","الطابع البريدي","الطائرة","What can travel around the world while staying in one corner?","A postage stamp","An airplane","ألغاز"],
-["رأيت قاربًا مليئًا بالناس، لكنه لم يكن هناك شخص واحد أعزب. كيف؟","كلهم متزوجون","القارب فارغ","You see a boat full of people, but there isn't a single person on board. How?","They are all married","The boat is empty","لغة"],
-["ما الشيء الذي له عين واحدة ولا يرى؟","الإبرة","العاصفة","What has one eye but cannot see?","A needle","A storm","ألغاز"],
-["أمامك بابان: أحدهما للنجاة والآخر للخطر، وحارسان أحدهما يكذب دائمًا والآخر يصدق دائمًا. ما السؤال الواحد الذي تسأله؟","أسأل أيهما باب النجاة لو سألت الحارس الآخر","أسأل الحارس هل هو كاذب","There are two doors, one safe and one dangerous, and two guards: one always lies and one always tells the truth. What single question reveals the safe door?","Ask which door the other guard would say is safe, then choose the opposite","Ask whether the guard is lying","منطق"]
+["لديك كوب ماء وكوب عصير. نقلت ملعقة من الماء للعصير ثم ملعقة من الخليط للماء. أيهما يحتوي كمية أكبر من السائل الآخر؟","متساويان","الماء أكثر","You move a spoon of water into juice, then a spoon of the mixture back. Which cup contains more of the other liquid?","They contain equal amounts","The water cup","تفكير"],
+["ما الشيء الذي له عين واحدة ولا يرى؟","الإبرة","الإنسان","What has one eye but cannot see?","A needle","A person","ألغاز"],
+["ما العدد الذي إذا أضفت إليه نصفه أصبح 15؟","10","12","What number becomes 15 when you add half of it?","10","12","رياضيات"],
+["ما الشيء الذي يكتب ولا يقرأ؟","القلم","الكتاب","What writes but cannot read?","A pen","A book","ألغاز"],
+["بيت ليس له أبواب ولا نوافذ، فما هو؟","بيت الشعر","المنزل","A house with no doors or windows. What is it?","A poem","A home","ألغاز"],
+["ما الشيء الذي كلما مشى فقد جزءًا من ذيله؟","إبرة الخياطة","القطة","What loses part of its tail as it moves?","A sewing needle","A cat","ألغاز"],
+["إذا كان لديك 3 برتقالات وأخذت واحدة، فكم معك؟","واحدة","ثلاث","If you have 3 oranges and take one, how many do you have?","One","Three","خداع"],
+["ما العدد الذي إذا قلبته زاد؟","6","8","Which number becomes larger when turned upside down?","6","8","ذكاء"],
+["ما الشيء الذي يدخل الماء ولا يبتل؟","الضوء","الورق","What enters water but never gets wet?","Light","Paper","ألغاز"],
+["ما الشيء الذي له أوراق وليس نباتًا؟","الكتاب","الشجرة","What has pages but is not a plant?","A book","A tree","ألغاز"],
+["ما الشيء الذي كلما طال قصر؟","العمر","الطريق","What gets shorter as it gets longer?","Life","A road","ألغاز"],
+["أين يوجد البحر بلا ماء؟","على الخريطة","في الصحراء","Where can you find a sea without water?","On a map","In a desert","خداع"],
+["ما الشيء الذي يسمع بلا أذن ويتكلم بلا لسان؟","الصدى","الراديو","What hears without ears and speaks without a tongue?","An echo","A radio","ألغاز"],
+["ما الشيء الذي له مدن بلا بيوت وأنهار بلا ماء؟","الخريطة","الحديقة","What has cities without houses and rivers without water?","A map","A garden","ألغاز"],
+["إذا كان الديك يبيض فوق سطح المنزل، في أي اتجاه تسقط البيضة؟","الديك لا يبيض","اليمين","If a rooster lays an egg on a roof, which way does it fall?","Roosters don't lay eggs","Right","خداع"],
+["ما الشيء الذي يمكنك رؤيته في الليل ثلاث مرات وفي النهار مرة واحدة؟","حرف اللام","القمر","What can you see three times in the word 'little' and once in 'daylight'?","The letter L","The moon","لغة"],
+["ما الشيء الذي لا يمشي إلا بالضرب؟","المسمار","الساعة","What only moves when it is hit?","A nail","A clock","ألغاز"],
+["لديك 12 شهرًا، كم شهرًا فيه 30 يومًا على الأقل؟","11 شهرًا","6 أشهر","You have 12 months. How many have at least 30 days?","11 months","6 months","خداع"],
+["ما الشيء الذي إذا وضعته في الثلاجة لا يبرد؟","الفلفل الحار","الماء","What does not become cold when you put it in a refrigerator?","Hot chili","Water","خداع"],
+["أيهما أسرع: الضوء أم الصوت؟","الضوء","الصوت","Which is faster: light or sound?","Light","Sound","علوم"],
+["ما الشيء الذي له مفاتيح كثيرة ولا يفتح أي باب؟","البيانو","المفتاح","What has many keys but cannot open a door?","A piano","A key","ألغاز"]
 ];
 
 let isEnglish = false;
@@ -138,60 +142,81 @@ let score = 0;
 let answered = false;
 
 const $ = id => document.getElementById(id);
-  function shuffle(list){
+
+function shuffle(list){
   const a = [...list];
-  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
   return a;
 }
 
 function makeRound(){
-  if (remainingQuestionIds.length < 10) {
-    remainingQuestionIds = shuffle(bank.map((q,i)=>i));
+  if(remainingQuestionIds.length<10){
+    remainingQuestionIds=shuffle(bank.map((q,i)=>i));
   }
-  const chosen = remainingQuestionIds.splice(0,10);
-  roundQuestions = chosen.map(i=>bank[i]);
+  roundQuestions=remainingQuestionIds.splice(0,10).map(i=>bank[i]);
 }
 
 function toggleLanguage(){
-  isEnglish = !isEnglish;
-  document.documentElement.lang = isEnglish ? "en" : "ar";
-  document.documentElement.dir = isEnglish ? "ltr" : "rtl";
-  $("langBtn").textContent = isEnglish ? "عربي" : "EN";
+  isEnglish=!isEnglish;
+  document.documentElement.lang=isEnglish?"en":"ar";
+  document.documentElement.dir=isEnglish?"ltr":"rtl";
+  $("langBtn").textContent=isEnglish?"عربي":"EN";
   updateStaticText();
-  if(!$("game").classList.contains("hidden") && roundQuestions.length) render();
+  if(!$("game").classList.contains("hidden")&&roundQuestions.length){
+    render();
+  }
 }
+
 function updateStaticText(){
-  $("welcomeTitle").textContent = isEnglish ? "Can You Fool The AI?" : "هل تستطيع خداع الذكاء الاصطناعي؟";
-  $("welcomeText").textContent = isEnglish ? "10 different challenges every round. Think carefully, choose your answer, and try to beat ZERO." : "10 تحديات مختلفة في كل جولة. فكّر جيدًا، اختر إجابتك، وحاول أن تتفوّق على ZERO.";
-  $("welcomeNote").textContent = isEnglish ? "Each round randomly selects 10 questions from a bank of 50." : "كل جولة تختار 10 أسئلة عشوائية من بنك يحتوي على 50 سؤالًا.";
-  $("startBtn").textContent = isEnglish ? "START CHALLENGE" : "ابدأ التحدي";
-  $("againBtn").textContent = isEnglish ? "PLAY NEW ROUND" : "العب جولة جديدة";
-  $("homeBtn").textContent = isEnglish ? "HOME" : "الرئيسية";
-  $("nextBtn").textContent = isEnglish ? "NEXT QUESTION" : "السؤال التالي";
-  $("bestText").textContent = (isEnglish ? "Best score: " : "أفضل نتيجة: ") + getBest() + " / 10";
+  $("welcomeTitle").textContent=isEnglish?"Can You Fool The AI?":"هل تستطيع خداع الذكاء الاصطناعي؟";
+  $("welcomeText").textContent=isEnglish?"10 different challenges every round. Think carefully, choose your answer, and try to beat ZERO.":"10 تحديات مختلفة في كل جولة. فكّر جيدًا، اختر إجابتك، وحاول أن تتفوّق على ZERO.";
+  $("welcomeNote").textContent=isEnglish?"Each round randomly selects 10 questions from a bank of 50.":"كل جولة تختار 10 أسئلة عشوائية من بنك يحتوي على 50 سؤالًا.";
+  $("startBtn").textContent=isEnglish?"START CHALLENGE":"ابدأ التحدي";
+  $("againBtn").textContent=isEnglish?"PLAY NEW ROUND":"العب جولة جديدة";
+  $("homeBtn").textContent=isEnglish?"HOME":"الرئيسية";
+  $("nextBtn").textContent=isEnglish?"NEXT QUESTION":"السؤال التالي";
+  $("shareBtn").textContent=isEnglish?"Share your result":"شارك نتيجتك";
+  $("whatsappBtn").textContent=isEnglish?"Challenge friends on WhatsApp":"تحدّى أصحابك على واتساب";
+  $("bestText").textContent=(isEnglish?"Best score: ":"أفضل نتيجة: ")+getBest()+" / 10";
 }
-function getBest(){return Number(localStorage.getItem("zeroBest")||0);}
+
+function getBest(){
+  try{return Number(localStorage.getItem("zeroBest")||0);}
+  catch(e){return 0;}
+}
+
 function start(){
-  makeRound(); current=0; score=0; answered=false;
+  makeRound();
+  current=0;
+  score=0;
+  answered=false;
   $("welcome").classList.add("hidden");
   $("result").classList.add("hidden");
   $("game").classList.remove("hidden");
   render();
 }
+
 function render(){
   const q=roundQuestions[current];
-  $("roundLabel").textContent = isEnglish ? `CHALLENGE ${current+1} OF 10` : `التحدي ${current+1} من 10`;
-  $("scoreLabel").textContent = (isEnglish ? "Score: " : "النقاط: ") + score;
-  $("progress").style.width = (current/10*100) + "%";
-  $("category").textContent = q[6] || (isEnglish ? "Challenge" : "تحدي");
-  $("question").textContent = q[isEnglish?3:0];
-  $("feedback").textContent = "";
+  $("roundLabel").textContent=isEnglish?`CHALLENGE ${current+1} OF 10`:`التحدي ${current+1} من 10`;
+  $("scoreLabel").textContent=(isEnglish?"Score: ":"النقاط: ")+score;
+  $("progress").style.width=(current/10*100)+"%";
+  $("category").textContent=isEnglish?"CHALLENGE":"تحدي";
+  $("question").textContent=q[isEnglish?3:0];
+  $("feedback").textContent="";
   $("nextBtn").classList.add("hidden");
   answered=false;
-  const answers = [{text:q[isEnglish?4:1],correct:true},{text:q[isEnglish?5:2],correct:false}];
-  const mixed=shuffle(answers);
+
+  const answers=shuffle([
+    {text:q[isEnglish?4:1],correct:true},
+    {text:q[isEnglish?5:2],correct:false}
+  ]);
+
   $("answers").innerHTML="";
-  mixed.forEach(item=>{
+  answers.forEach(item=>{
     const btn=document.createElement("button");
     btn.className="answer";
     btn.textContent=item.text;
@@ -199,11 +224,14 @@ function render(){
     $("answers").appendChild(btn);
   });
 }
+
 function choose(button,correct){
   if(answered)return;
   answered=true;
+
   const buttons=[...$("answers").children];
   buttons.forEach(b=>b.disabled=true);
+
   if(correct){
     score++;
     button.classList.add("correct");
@@ -211,36 +239,72 @@ function choose(button,correct){
     $("feedback").style.color="var(--green)";
   }else{
     button.classList.add("wrong");
-    const rightIndex = roundQuestions[current];
-    const correctText=rightIndex[isEnglish?4:1];
-    buttons.forEach(b=>{if(b.textContent===correctText)b.classList.add("correct");});
+    const q=roundQuestions[current];
+    const correctText=q[isEnglish?4:1];
+    buttons.forEach(b=>{
+      if(b.textContent===correctText)b.classList.add("correct");
+    });
     $("feedback").textContent=isEnglish?"Not quite. Keep going!":"مش دي الإجابة. كمّل التحدي!";
     $("feedback").style.color="var(--red)";
   }
+
   $("scoreLabel").textContent=(isEnglish?"Score: ":"النقاط: ")+score;
   $("nextBtn").classList.remove("hidden");
   $("nextBtn").textContent=current===9?(isEnglish?"SEE RESULT":"اعرض النتيجة"):(isEnglish?"NEXT QUESTION":"السؤال التالي");
 }
+
 function nextQuestion(){
-  if(current<9){current++;render();}
-  else finish();
+  if(current<9){
+    current++;
+    render();
+  }else{
+    finish();
+  }
 }
+
 function finish(){
   $("game").classList.add("hidden");
   $("result").classList.remove("hidden");
-  const old=getBest();
-  if(score>old)localStorage.setItem("zeroBest",score);
+
+  if(score>getBest()){
+    try{localStorage.setItem("zeroBest",score);}
+    catch(e){}
+  }
+
   $("finalScore").textContent=score+"/10";
   $("resultTitle").textContent=isEnglish?"Challenge complete!":"انتهى التحدي!";
   $("resultText").textContent=isEnglish?`You got ${score} out of 10.`:`أجبت إجابة صحيحة عن ${score} من 10.`;
   $("bestResult").textContent=isEnglish?`Best score: ${getBest()} / 10`:`أفضل نتيجة: ${getBest()} / 10`;
   $("progress").style.width="100%";
 }
+
 function goHome(){
   $("result").classList.add("hidden");
+  $("game").classList.add("hidden");
   $("welcome").classList.remove("hidden");
   updateStaticText();
 }
+
+function shareResult(){
+  const message=isEnglish
+    ?`I scored ${score}/10 in ZERO! Can you beat me? Play here: https://zero-ai-game-new.hosh88958.workers.dev`
+    :`جبت ${score} من 10 في لعبة ZERO! تقدر تتفوق عليّ؟ جرّب بنفسك: https://zero-ai-game-new.hosh88958.workers.dev`;
+
+  if(navigator.share){
+    navigator.share({title:"ZERO - Can You Fool The AI?",text:message}).catch(()=>{});
+  }else{
+    prompt(isEnglish?"Copy your result:":"انسخ نتيجتك:",message);
+  }
+}
+
+function shareWhatsApp(){
+  const message=isEnglish
+    ?`I scored ${score}/10 in ZERO! Can you beat me? https://zero-ai-game-new.hosh88958.workers.dev`
+    :`جبت ${score} من 10 في لعبة ZERO! تقدر تتفوق عليّ؟ العب من هنا: https://zero-ai-game-new.hosh88958.workers.dev`;
+
+  window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+}
+
 updateStaticText();
 </script>
 </body>
